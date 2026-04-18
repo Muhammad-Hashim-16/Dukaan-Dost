@@ -53,7 +53,9 @@
   .dot-green { background: #22c55e; }
   .dot-yellow { background: #f59e0b; }
   .dot-red { background: #ef4444; }
-  .fab { position: absolute; bottom: 20px; right: 20px; width: 52px; height: 52px; background: #1a472a; color: #fff; border: none; border-radius: 50%; font-size: 26px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+  .fab { position: absolute; bottom: 64px; right: 20px; width: 52px; height: 52px; background: #1a472a; color: #fff; border: none; border-radius: 50%; font-size: 26px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.18); z-index: 10; }
+  .edit-header-btn { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 5px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: background 0.15s; }
+  .edit-header-btn:hover { background: rgba(255,255,255,0.3); }
   .back-btn { display: flex; align-items: center; gap: 6px; background: none; border: none; color: #fff; font-size: 14px; cursor: pointer; padding: 0; margin-bottom: 4px; }
   .detail-field { background: #f9fafb; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
   .detail-field .dlabel { font-size: 12px; color: #6b7280; margin-bottom: 3px; }
@@ -234,9 +236,33 @@
   <div class="screen" id="screen-detail">
     <div class="app-header">
       <button class="back-btn" onclick="goBack()">← Back</button>
-      <h1 id="detail-title" style="font-size:20px;font-weight:500;"></h1>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h1 id="detail-title" style="font-size:20px;font-weight:500;"></h1>
+        <button class="edit-header-btn" id="detail-edit-btn" onclick="editProduct()">✏️ Edit</button>
+      </div>
     </div>
     <div class="screen-body" id="detail-body"></div>
+  </div>
+
+  <!-- EDIT PRODUCT SCREEN -->
+  <div class="screen" id="screen-edit-product">
+    <div class="app-header">
+      <button class="back-btn" onclick="cancelEdit()">← Cancel</button>
+      <h1 style="font-size:20px;font-weight:500;">✏️ Edit Product</h1>
+    </div>
+    <div class="screen-body">
+      <div class="form-group"><label class="form-label">Product Name · سامان کا نام</label><input class="form-input" id="edit-name" placeholder="e.g. Dettol Soap"></div>
+      <div class="form-group"><label class="form-label">Supplier / Warehouse · گودام</label><input class="form-input" id="edit-supplier" placeholder="e.g. Karachi Wholesale"></div>
+      <div class="form-group"><label class="form-label">Quantity Bought · خریدی تعداد</label><input class="form-input" id="edit-qty" type="number" min="0" placeholder="100" oninput="this.value = this.value.replace(/[^0-9]/g, ''); clampEditRemaining()"></div>
+      <div class="form-group"><label class="form-label">Cost Price (PKR) · خریدی قیمت</label><input class="form-input" id="edit-cost" type="number" min="0" placeholder="25" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+      <div class="form-group"><label class="form-label">Selling Price (PKR) · بکری قیمت</label><input class="form-input" id="edit-sell" type="number" min="0" placeholder="35" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+      <div class="form-group"><label class="form-label">Remaining Stock · باقی سامان</label><input class="form-input" id="edit-remaining" type="number" min="0" placeholder="50" oninput="this.value = this.value.replace(/[^0-9]/g, ''); clampEditRemaining()"></div>
+      <div id="edit-sold-display" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:13px; color:#065f46; display:flex; justify-content:space-between; align-items:center;">
+        <span>✅ Units Sold · بیچا ہوا</span>
+        <span id="edit-sold-value" style="font-weight:600; font-size:15px;">0</span>
+      </div>
+      <button class="btn-primary" onclick="saveEditProduct()">محفوظ کریں · Save Changes</button>
+    </div>
   </div>
 
   <!-- PAYMENT PLANS SCREEN -->
@@ -532,8 +558,11 @@ function filterProducts(q) {
   renderProducts(PRODUCTS.filter(p => p.name.toLowerCase().includes(q.toLowerCase())));
 }
 
+let currentDetailId = null;
+
 function openDetail(id) {
   const p = PRODUCTS.find(x => x.id===id);
+  currentDetailId = id;
   const rem = p.qty - p.sold;
   const pct = Math.round((rem/p.qty)*100);
   const profit = (p.sell - p.cost) * p.sold;
@@ -547,11 +576,8 @@ function openDetail(id) {
     <div class="detail-field"><div class="dlabel">✅ Units Sold · بیچا ہوا</div><div class="dvalue">${p.sold} units</div></div>
     <div class="detail-field">
       <div class="dlabel">📊 Remaining Stock · باقی سامان</div>
-      <div style="display:flex; align-items:center; gap:8px; margin: 6px 0;">
-        <input type="number" id="edit-rem-${p.id}" value="${rem}" min="0" max="${p.qty}" class="form-input" style="padding: 8px; width: 90px; text-align: center; font-size: 16px;">
-        <button onclick="updateStock(${p.id})" style="padding: 8px 14px; background: #1a472a; color: #fff; border: none; border-radius: 8px; font-weight: 500; cursor: pointer;">Update</button>
-      </div>
-      <div style="font-size: 11px; color: #6b7280; margin-bottom: 4px;">(${pct}% of total inventory)</div>
+      <div class="dvalue">${rem} units</div>
+      <div style="font-size: 11px; color: #6b7280; margin-top: 4px; margin-bottom: 4px;">(${pct}% of total inventory)</div>
       <div class="stock-bar-wrap"><div class="stock-bar-bg"><div class="stock-bar-fill" style="width:${pct}%;background:${barColor}"></div></div></div>
     </div>
     <div class="detail-field">
@@ -563,6 +589,71 @@ function openDetail(id) {
   `;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-detail').classList.add('active');
+}
+
+function clampEditRemaining() {
+  const qtyEl = document.getElementById('edit-qty');
+  const remEl = document.getElementById('edit-remaining');
+  const soldEl = document.getElementById('edit-sold-value');
+  const q = parseInt(qtyEl.value) || 0;
+  let r = parseInt(remEl.value) || 0;
+  if (r > q) { r = q; remEl.value = r; }
+  remEl.max = q;
+  if (soldEl) soldEl.textContent = (q - r);
+}
+
+function editProduct() {
+  if (!currentDetailId) return;
+  const p = PRODUCTS.find(x => x.id === currentDetailId);
+  if (!p) return;
+  document.getElementById('edit-name').value = p.name;
+  document.getElementById('edit-supplier').value = p.supplier;
+  document.getElementById('edit-qty').value = p.qty;
+  document.getElementById('edit-cost').value = p.cost;
+  document.getElementById('edit-sell').value = p.sell;
+  document.getElementById('edit-remaining').value = p.qty - p.sold;
+  clampEditRemaining();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-edit-product').classList.add('active');
+}
+
+function cancelEdit() {
+  if (currentDetailId) {
+    openDetail(currentDetailId);
+  } else {
+    goBack();
+  }
+}
+
+function saveEditProduct() {
+  if (!currentDetailId) return;
+  const p = PRODUCTS.find(x => x.id === currentDetailId);
+  if (!p) return;
+  const name = document.getElementById('edit-name').value.trim();
+  const supplier = document.getElementById('edit-supplier').value.trim();
+  const qty = document.getElementById('edit-qty').value.trim();
+  const cost = document.getElementById('edit-cost').value.trim();
+  const sell = document.getElementById('edit-sell').value.trim();
+  const remaining = document.getElementById('edit-remaining').value.trim();
+  if (!name || !supplier || !qty || !cost || !sell || remaining === '') {
+    showToast('Please fill in all fields. · براہ کرم تمام معلومات درج کریں۔');
+    return;
+  }
+  const qtyNum = parseInt(qty);
+  const remNum = parseInt(remaining);
+  if (remNum > qtyNum) {
+    showToast(`Remaining cannot exceed quantity (${qtyNum}). · باقی مقدار خریدی تعداد سے زیادہ نہیں ہو سکتی`);
+    return;
+  }
+  p.name = name;
+  p.supplier = supplier;
+  p.qty = qtyNum;
+  p.cost = parseInt(cost);
+  p.sell = parseInt(sell);
+  p.sold = qtyNum - remNum;
+  saveData();
+  showToast('Product updated! · سامان اپ ڈیٹ ہو گیا');
+  openDetail(currentDetailId);
 }
 
 function updateStock(id) {
