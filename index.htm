@@ -235,8 +235,26 @@
         </div>
       </div>
       <button class="btn-primary" onclick="openAddUdhaar()">+ Add Udhaar · ادھار درج کریں</button>
+      
+      <div id="udh-highlights-container" style="display: none; margin-top: 16px;">
+        <div class="stat-card" style="background:#fff; border:1px solid #e5e7eb; box-shadow:none; padding:12px; margin-bottom: 12px; cursor: pointer;" onclick="toggleOldestUdhaarCard()">
+          <div class="slabel" style="color:#6b7280; font-size:10px;">Oldest Udhaar · پرانا ادھار</div>
+          <div class="svalue" id="udh-oldest-val" style="font-size:14px; font-weight:700;">-</div>
+          <div style="font-size:11px; color:var(--danger); margin-top:4px;" id="udh-oldest-sub">-</div>
+        </div>
+        <div id="udh-oldest-full" style="display: none; margin-bottom: 12px;"></div>
+
+        <div class="stat-card" id="udh-most-stat" style="background:#fff; border:1px solid #e5e7eb; box-shadow:none; padding:12px; margin-bottom: 12px; cursor: pointer;" onclick="toggleMostUdhaarCard()">
+          <div class="slabel" style="color:#6b7280; font-size:10px;">Highest Owed · سب سے زیادہ</div>
+          <div class="svalue" id="udh-most-val" style="font-size:14px; font-weight:700;">-</div>
+          <div style="font-size:11px; color:var(--primary); margin-top:4px; font-weight:600;" id="udh-most-sub">-</div>
+        </div>
+        <div id="udh-most-full" style="display: none; margin-bottom: 12px;"></div>
+      </div>
+
       <div class="section-title" style="margin-top: 16px;">Recent Udhaar · حالیہ ادھار</div>
       <div id="udhaar-list"></div>
+      <button class="btn-secondary" style="margin-top: 12px;" onclick="openRecentUdhaar()">See More · مزید دیکھیں</button>
     </div>
     <button class="fab" id="fab-btn" onclick="openAddProduct()">+</button>
   </div>
@@ -361,6 +379,21 @@
       </div>
       <div class="section-title" style="margin-top: 16px;">All Expenses List · تمام اخراجات</div>
       <div id="expenses-list"></div>
+    </div>
+  </div>
+
+  <!-- RECENT UDHAAR SCREEN -->
+  <div class="screen" id="screen-recent-udhaar">
+    <div class="app-header">
+      <button class="back-btn" onclick="goBack()"><i data-feather="arrow-left" style="width:16px;height:16px;"></i> Back</button>
+      <h1 style="font-size:20px;font-weight:500;">All Udhaar · تمام ادھار</h1>
+    </div>
+    <div class="screen-body">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px;">
+        <div class="section-title" id="recent-udhaar-title" style="margin:0;">Recent Udhaar · حالیہ ادھار</div>
+        <button id="toggle-udhaar-history-btn" class="btn-secondary" style="width:auto; margin:0; padding:6px 12px; font-size:12px;" onclick="toggleUdhaarHistory()">Paid History · ادا شدہ ہسٹری</button>
+      </div>
+      <div id="recent-udhaar-list"></div>
     </div>
   </div>
 
@@ -863,91 +896,225 @@ function renderRecentExpensesSummary() {
   if (st) st.textContent = 'Rs ' + todayTotal.toLocaleString();
 }
 
+function generateUdhaarCardHTML(u, prefix) {
+  if (u.paidAmount === undefined) u.paidAmount = u.isPaid ? u.amount : 0;
+  
+  const title = u.name ? `Udhaar - ${u.name}` : 'Udhaar';
+  const dateStr = new Date(u.date).toLocaleDateString();
+  const remaining = u.amount - u.paidAmount;
+  const isUnpaid = remaining > 0;
+  const isPartiallyPaid = u.paidAmount > 0 && remaining > 0;
+  
+  let statusHtml = '';
+  let borderCol = '';
+  if (!isUnpaid) {
+    statusHtml = ` · <span style="color:#22c55e;font-weight:500;">Fully Paid (Total: Rs ${u.amount.toLocaleString()})</span>`;
+    borderCol = '#22c55e';
+  } else if (isPartiallyPaid) {
+    statusHtml = ` · <span style="color:#f59e0b;font-weight:500;">Partially Paid (Total: Rs ${u.amount.toLocaleString()})</span>`;
+    borderCol = '#f59e0b';
+  } else {
+    statusHtml = ` · <span style="color:#ef4444;font-weight:500;">Unpaid (Total: Rs ${u.amount.toLocaleString()})</span>`;
+    borderCol = '#ef4444';
+  }
+
+  return `<div class="rank-card" style="border-left: 4px solid ${borderCol}; flex-direction: column; align-items: stretch; gap: 8px;">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div class="rank-icon"><span class="cemoji">${!isUnpaid ? '✅' : '⏳'}</span></div>
+      <div style="flex:1"><div class="rname">${title}</div><div class="rsub">${dateStr}${statusHtml}</div></div>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+        <span class="rank-badge" style="background:var(--bg-main); color:var(--text-main); font-size: 13px; font-weight:500;">Owes: Rs ${remaining.toLocaleString()}</span>
+      </div>
+    </div>
+    ${isUnpaid ? `
+    <div style="display:flex; justify-content: flex-end; align-items: center; gap: 6px; border-top: 1px solid #f3f4f6; padding-top: 8px;">
+      <div id="udh-actions-${prefix}-${u.id}" style="display:flex; gap:6px;">
+        <button onclick="showPartialInput(${u.id}, '${prefix}')" style="padding:6px 10px; font-size:12px; background:#f59e0b; color:#fff; border:none; border-radius:4px; cursor:pointer;">Partially Paid</button>
+        <button onclick="markUdhaarPaid(${u.id})" style="padding:6px 10px; font-size:12px; background:#22c55e; color:#fff; border:none; border-radius:4px; cursor:pointer;">Fully Paid</button>
+      </div>
+      <div id="udh-partial-div-${prefix}-${u.id}" style="display:none; align-items: center; gap: 6px;">
+        <input type="number" id="pay-udh-${prefix}-${u.id}" class="form-input" style="padding:6px; width:90px; font-size:13px; margin:0;" placeholder="Amount">
+        <button onclick="payPartialUdhaar(${u.id}, '${prefix}')" style="padding:6px 10px; font-size:12px; background:#f59e0b; color:#fff; border:none; border-radius:4px; cursor:pointer;">Confirm</button>
+        <button onclick="hidePartialInput(${u.id}, '${prefix}')" style="padding:6px 10px; font-size:12px; background:#6b7280; color:#fff; border:none; border-radius:4px; cursor:pointer;">Cancel</button>
+      </div>
+    </div>` : ''}
+  </div>`;
+}
+
+let showingUdhaarHistory = false;
+let filterPersonName = null;
+
+let showingOldestFull = false;
+let showingMostFull = false;
+
+function toggleOldestUdhaarCard() {
+  showingOldestFull = !showingOldestFull;
+  const el = document.getElementById('udh-oldest-full');
+  if(el) el.style.display = showingOldestFull ? 'block' : 'none';
+}
+
+function toggleMostUdhaarCard() {
+  showingMostFull = !showingMostFull;
+  const el = document.getElementById('udh-most-full');
+  if(el) el.style.display = showingMostFull ? 'block' : 'none';
+}
+
+function openPersonUdhaar(name) {
+  filterPersonName = name;
+  showingUdhaarHistory = false;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-recent-udhaar').classList.add('active');
+  renderRecentUdhaarScreen();
+}
+
+function openRecentUdhaar() {
+  filterPersonName = null;
+  showingUdhaarHistory = false;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-recent-udhaar').classList.add('active');
+  renderRecentUdhaarScreen();
+}
+
+function toggleUdhaarHistory() {
+  showingUdhaarHistory = !showingUdhaarHistory;
+  renderRecentUdhaarScreen();
+}
+
+function renderRecentUdhaarScreen() {
+  const btn = document.getElementById('toggle-udhaar-history-btn');
+  const title = document.getElementById('recent-udhaar-title');
+  if (showingUdhaarHistory) {
+    btn.textContent = 'Back to Unpaid · واپس';
+    title.textContent = 'Fully Paid History · ادا شدہ ہسٹری';
+  } else {
+    btn.textContent = 'Paid History · ادا شدہ ہسٹری';
+    title.textContent = 'Recent Udhaar · حالیہ ادھار';
+  }
+
+  const list = document.getElementById('recent-udhaar-list');
+  let filtered = UDHAAR.filter(u => {
+    let remaining = u.amount - (u.paidAmount || 0);
+    let isUnpaid = remaining > 0;
+    let matchHistory = showingUdhaarHistory ? !isUnpaid : isUnpaid;
+    let matchName = filterPersonName ? (u.name === filterPersonName) : true;
+    return matchHistory && matchName;
+  });
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div style="text-align:center;color:#6b7280;margin-top:20px;font-size:13px;">No ${showingUdhaarHistory ? 'history' : 'unpaid udhaar'} found.</div>`;
+  } else {
+    filtered.sort((a, b) => b.date - a.date);
+    list.innerHTML = filtered.map(u => generateUdhaarCardHTML(u, 'recent')).join('');
+  }
+  setTimeout(() => feather.replace(), 50);
+}
+
 function renderUdhaar() {
   let totalPaid = 0, totalUnpaid = 0;
+  let activeUdhaars = [];
+  
   UDHAAR.forEach(u => {
     if (u.paidAmount === undefined) u.paidAmount = u.isPaid ? u.amount : 0;
-    totalPaid += u.paidAmount;
-    totalUnpaid += (u.amount - u.paidAmount);
+    const remaining = u.amount - u.paidAmount;
+    if (remaining > 0) {
+      totalPaid += u.paidAmount;
+      totalUnpaid += remaining;
+      activeUdhaars.push({ ...u, remaining });
+    }
   });
   
   document.getElementById('udh-total').textContent = 'Rs ' + totalUnpaid.toLocaleString();
   document.getElementById('udh-breakdown').textContent = `Total: Rs ${(totalPaid + totalUnpaid).toLocaleString()} | Paid: Rs ${totalPaid.toLocaleString()}`;
   
-  const list = document.getElementById('udhaar-list');
-  if (UDHAAR.length === 0) {
-    list.innerHTML = '<div style="text-align:center;color:#6b7280;margin-top:20px;font-size:13px;">No udhaar recorded yet.</div>';
-  } else {
-    list.innerHTML = [...UDHAAR].reverse().map(u => {
-      if (u.paidAmount === undefined) u.paidAmount = u.isPaid ? u.amount : 0;
-      
-      const title = u.name ? `Udhaar - ${u.name}` : 'Udhaar';
-      const dateStr = new Date(u.date).toLocaleDateString();
-      const remaining = u.amount - u.paidAmount;
-      const isUnpaid = remaining > 0;
-      const isPartiallyPaid = u.paidAmount > 0 && remaining > 0;
-      
-      let statusHtml = '';
-      let borderCol = '';
-      if (!isUnpaid) {
-        statusHtml = ` · <span style="color:#22c55e;font-weight:500;">Fully Paid (Total: Rs ${u.amount.toLocaleString()})</span>`;
-        borderCol = '#22c55e';
-      } else if (isPartiallyPaid) {
-        statusHtml = ` · <span style="color:#f59e0b;font-weight:500;">Partially Paid (Total: Rs ${u.amount.toLocaleString()})</span>`;
-        borderCol = '#f59e0b';
-      } else {
-        statusHtml = ` · <span style="color:#ef4444;font-weight:500;">Unpaid (Total: Rs ${u.amount.toLocaleString()})</span>`;
-        borderCol = '#ef4444';
+  const highlightsContainer = document.getElementById('udh-highlights-container');
+  if (activeUdhaars.length > 0) {
+    highlightsContainer.style.display = 'block';
+    
+    let oldest = activeUdhaars.reduce((prev, curr) => prev.date < curr.date ? prev : curr);
+    document.getElementById('udh-oldest-val').textContent = oldest.name || 'Unknown';
+    document.getElementById('udh-oldest-sub').textContent = `Rs ${oldest.remaining.toLocaleString()} (${new Date(oldest.date).toLocaleDateString()})`;
+    document.getElementById('udh-oldest-full').innerHTML = generateUdhaarCardHTML(oldest, 'oldest');
+    document.getElementById('udh-oldest-full').style.display = showingOldestFull ? 'block' : 'none';
+    
+    let grouped = {};
+    activeUdhaars.forEach(u => {
+      let nm = u.name ? u.name.trim() : '';
+      if (nm) {
+        if (!grouped[nm]) grouped[nm] = 0;
+        grouped[nm] += u.remaining;
       }
+    });
+    
+    let highestName = null;
+    let highestAmount = 0;
+    for (const [name, amount] of Object.entries(grouped)) {
+      if (amount > highestAmount) {
+        highestAmount = amount;
+        highestName = name;
+      }
+    }
+    
+    if (highestName) {
+      document.getElementById('udh-most-val').textContent = highestName;
+      document.getElementById('udh-most-sub').textContent = `Total Rs ${highestAmount.toLocaleString()}`;
+      
+      let highestCards = activeUdhaars.filter(u => (u.name || '').trim() === highestName)
+                                      .sort((a,b) => b.date - a.date)
+                                      .map(u => generateUdhaarCardHTML(u, 'highest'))
+                                      .join('');
+      document.getElementById('udh-most-full').innerHTML = highestCards;
+      document.getElementById('udh-most-stat').style.display = 'block';
+      document.getElementById('udh-most-full').style.display = showingMostFull ? 'block' : 'none';
+    } else {
+      document.getElementById('udh-most-stat').style.display = 'none';
+      document.getElementById('udh-most-full').style.display = 'none';
+    }
+  } else {
+    highlightsContainer.style.display = 'none';
+  }
+  
+  const list = document.getElementById('udhaar-list');
+  
+  const now = Date.now();
+  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+  
+  let recentUnpaid = UDHAAR.filter(u => {
+    let remaining = u.amount - (u.paidAmount || 0);
+    return remaining > 0 && (now - u.date) <= sevenDaysMs;
+  });
+  
+  recentUnpaid = [...recentUnpaid].reverse().slice(0, 1);
 
-      return `<div class="rank-card" style="border-left: 4px solid ${borderCol}; flex-direction: column; align-items: stretch; gap: 8px;">
-        <div style="display:flex; align-items:center; gap:12px;">
-          <div class="rank-icon"><span class="cemoji">${!isUnpaid ? '✅' : '⏳'}</span></div>
-          <div style="flex:1"><div class="rname">${title}</div><div class="rsub">${dateStr}${statusHtml}</div></div>
-          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
-            <span class="rank-badge" style="background:var(--bg-main); color:var(--text-main); font-size: 13px; font-weight:500;">Owes: Rs ${remaining.toLocaleString()}</span>
-          </div>
-        </div>
-        ${isUnpaid ? `
-        <div style="display:flex; justify-content: flex-end; align-items: center; gap: 6px; border-top: 1px solid #f3f4f6; padding-top: 8px;">
-          <div id="udh-actions-${u.id}" style="display:flex; gap:6px;">
-            <button onclick="showPartialInput(${u.id})" style="padding:6px 10px; font-size:12px; background:#f59e0b; color:#fff; border:none; border-radius:4px; cursor:pointer;">Partially Paid</button>
-            <button onclick="markUdhaarPaid(${u.id})" style="padding:6px 10px; font-size:12px; background:#22c55e; color:#fff; border:none; border-radius:4px; cursor:pointer;">Fully Paid</button>
-          </div>
-          <div id="udh-partial-div-${u.id}" style="display:none; align-items: center; gap: 6px;">
-            <input type="number" id="pay-udh-${u.id}" class="form-input" style="padding:6px; width:90px; font-size:13px; margin:0;" placeholder="Amount">
-            <button onclick="payPartialUdhaar(${u.id})" style="padding:6px 10px; font-size:12px; background:#f59e0b; color:#fff; border:none; border-radius:4px; cursor:pointer;">Confirm</button>
-            <button onclick="hidePartialInput(${u.id})" style="padding:6px 10px; font-size:12px; background:#6b7280; color:#fff; border:none; border-radius:4px; cursor:pointer;">Cancel</button>
-          </div>
-        </div>` : ''}
-      </div>`;
-    }).join('');
+  if (recentUnpaid.length === 0) {
+    list.innerHTML = '<div style="text-align:center;color:#6b7280;margin-top:20px;font-size:13px;">None</div>';
+  } else {
+    list.innerHTML = recentUnpaid.map(u => generateUdhaarCardHTML(u, 'main')).join('');
   }
   setTimeout(() => feather.replace(), 50);
 }
 
-function showPartialInput(id) {
-  const actions = document.getElementById('udh-actions-' + id);
-  const partialDiv = document.getElementById('udh-partial-div-' + id);
+function showPartialInput(id, prefix) {
+  const actions = document.getElementById('udh-actions-' + prefix + '-' + id);
+  const partialDiv = document.getElementById('udh-partial-div-' + prefix + '-' + id);
   if (actions && partialDiv) {
     actions.style.display = 'none';
     partialDiv.style.display = 'flex';
   }
 }
 
-function hidePartialInput(id) {
-  const actions = document.getElementById('udh-actions-' + id);
-  const partialDiv = document.getElementById('udh-partial-div-' + id);
+function hidePartialInput(id, prefix) {
+  const actions = document.getElementById('udh-actions-' + prefix + '-' + id);
+  const partialDiv = document.getElementById('udh-partial-div-' + prefix + '-' + id);
   if (actions && partialDiv) {
     actions.style.display = 'flex';
     partialDiv.style.display = 'none';
   }
 }
 
-function payPartialUdhaar(id) {
+function payPartialUdhaar(id, prefix) {
   const udh = UDHAAR.find(x => x.id === id);
   if (!udh) return;
-  const inputEl = document.getElementById('pay-udh-' + id);
+  const inputEl = document.getElementById('pay-udh-' + prefix + '-' + id);
   if (!inputEl) return;
   
   let val = parseInt(inputEl.value);
@@ -969,6 +1136,9 @@ function payPartialUdhaar(id) {
   
   saveData();
   renderUdhaar();
+  if (document.getElementById('screen-recent-udhaar').classList.contains('active')) {
+    renderRecentUdhaarScreen();
+  }
   showToast('Payment received! · رقم وصول ہو گئی');
 }
 
@@ -979,6 +1149,9 @@ function markUdhaarPaid(id) {
     udh.paidAmount = udh.amount;
     saveData();
     renderUdhaar();
+    if (document.getElementById('screen-recent-udhaar').classList.contains('active')) {
+      renderRecentUdhaarScreen();
+    }
     showToast('Udhaar marked as fully paid! · ادھار مکمل ادا کر دیا گیا');
   }
 }
