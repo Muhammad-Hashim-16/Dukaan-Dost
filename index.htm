@@ -508,7 +508,11 @@ function openDetail(id) {
     <div class="detail-field"><div class="dlabel">✅ Units Sold · بیچا ہوا</div><div class="dvalue">${p.sold} units</div></div>
     <div class="detail-field">
       <div class="dlabel">📊 Remaining Stock · باقی سامان</div>
-      <div class="dvalue">${rem} units (${pct}%)</div>
+      <div style="display:flex; align-items:center; gap:8px; margin: 6px 0;">
+        <input type="number" id="edit-rem-${p.id}" value="${rem}" min="0" max="${p.qty}" class="form-input" style="padding: 8px; width: 90px; text-align: center; font-size: 16px;">
+        <button onclick="updateStock(${p.id})" style="padding: 8px 14px; background: #1a472a; color: #fff; border: none; border-radius: 8px; font-weight: 500; cursor: pointer;">Update</button>
+      </div>
+      <div style="font-size: 11px; color: #6b7280; margin-bottom: 4px;">(${pct}% of total inventory)</div>
       <div class="stock-bar-wrap"><div class="stock-bar-bg"><div class="stock-bar-fill" style="width:${pct}%;background:${barColor}"></div></div></div>
     </div>
     <div class="detail-field">
@@ -516,19 +520,33 @@ function openDetail(id) {
       <div class="dvalue">Rs ${profit.toLocaleString()}</div>
       <span class="profit-badge">+Rs ${p.sell - p.cost} per unit</span>
     </div>
-    <button class="record-sale-btn" onclick="recordSale(${p.id})">+ Record a Sale · فروخت درج کریں</button>
     <button class="btn-secondary" style="color: #dc2626; border-color: #dc2626; margin-top: 8px;" onclick="deleteProduct(${p.id})">🗑 Delete Product · سامان حذف کریں</button>
   `;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-detail').classList.add('active');
 }
 
-function recordSale(id) {
-  const p = PRODUCTS.find(x => x.id===id);
-  if (p.qty - p.sold <= 0) { showToast('Out of stock! · سامان ختم ہو گیا'); return; }
-  p.sold++;
+function updateStock(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  const inputEl = document.getElementById('edit-rem-' + id);
+  if (!inputEl) return;
+  
+  let newRem = parseInt(inputEl.value);
+  if (isNaN(newRem) || newRem < 0) {
+    showToast('Invalid stock amount. · غلط مقدار');
+    return;
+  }
+  
+  if (newRem > p.qty) {
+    showToast(`Cannot exceed total bought (${p.qty}). · مقدار خریدی تعداد سے زیادہ نہیں ہو سکتی`);
+    inputEl.value = p.qty - p.sold;
+    return;
+  }
+  
+  p.sold = p.qty - newRem;
   saveData();
   openDetail(id);
+  showToast('Stock updated! · سامان اپ ڈیٹ ہو گیا');
 }
 
 function deleteProduct(id) {
