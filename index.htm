@@ -202,9 +202,9 @@
     <div id="panel-udhaar" class="screen-body" style="display:none;">
       <div class="stat-grid" style="margin-bottom: 16px;">
         <div class="stat-card" style="grid-column:1/-1;background:#fefce8;border:1px solid #fef08a;">
-          <div class="slabel">Total Udhaar · کل ادھار</div>
+          <div class="slabel">Money Owed · باقی ادھار</div>
           <div class="svalue" style="color:#a16207;font-size:22px;" id="udh-total">Rs 0</div>
-          <div style="font-size:12px; color:#a16207; margin-top:4px;" id="udh-breakdown">Paid: Rs 0 | Unpaid: Rs 0</div>
+          <div style="font-size:12px; color:#a16207; margin-top:4px;" id="udh-breakdown">Total: Rs 0 | Paid: Rs 0</div>
         </div>
       </div>
       <button class="btn-primary" onclick="openAddUdhaar()">+ Add Udhaar · ادھار درج کریں</button>
@@ -822,8 +822,8 @@ function renderUdhaar() {
     totalUnpaid += (u.amount - u.paidAmount);
   });
   
-  document.getElementById('udh-total').textContent = 'Rs ' + (totalPaid + totalUnpaid).toLocaleString();
-  document.getElementById('udh-breakdown').textContent = `Paid: Rs ${totalPaid.toLocaleString()} | Unpaid: Rs ${totalUnpaid.toLocaleString()}`;
+  document.getElementById('udh-total').textContent = 'Rs ' + totalUnpaid.toLocaleString();
+  document.getElementById('udh-breakdown').textContent = `Total: Rs ${(totalPaid + totalUnpaid).toLocaleString()} | Paid: Rs ${totalPaid.toLocaleString()}`;
   
   const list = document.getElementById('udhaar-list');
   if (UDHAAR.length === 0) {
@@ -841,13 +841,13 @@ function renderUdhaar() {
       let statusHtml = '';
       let borderCol = '';
       if (!isUnpaid) {
-        statusHtml = ' · <span style="color:#22c55e;font-weight:500;">Fully Paid</span>';
+        statusHtml = ` · <span style="color:#22c55e;font-weight:500;">Fully Paid (Total: Rs ${u.amount.toLocaleString()})</span>`;
         borderCol = '#22c55e';
       } else if (isPartiallyPaid) {
-        statusHtml = ` · <span style="color:#f59e0b;font-weight:500;">Partially Paid (Owes Rs ${remaining.toLocaleString()})</span>`;
+        statusHtml = ` · <span style="color:#f59e0b;font-weight:500;">Partially Paid (Total: Rs ${u.amount.toLocaleString()})</span>`;
         borderCol = '#f59e0b';
       } else {
-        statusHtml = ` · <span style="color:#ef4444;font-weight:500;">Unpaid (Owes Rs ${remaining.toLocaleString()})</span>`;
+        statusHtml = ` · <span style="color:#ef4444;font-weight:500;">Unpaid (Total: Rs ${u.amount.toLocaleString()})</span>`;
         borderCol = '#ef4444';
       }
 
@@ -856,14 +856,14 @@ function renderUdhaar() {
           <div class="rank-icon">📓</div>
           <div style="flex:1"><div class="rname">${title}</div><div class="rsub">${dateStr}${statusHtml}</div></div>
           <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
-            <span class="rank-badge" style="background:#f3f4f6; color:#374151; font-size: 13px; font-weight:500;">Total: Rs ${u.amount.toLocaleString()}</span>
+            <span class="rank-badge" style="background:#f3f4f6; color:#374151; font-size: 13px; font-weight:500;">Owes: Rs ${remaining.toLocaleString()}</span>
           </div>
         </div>
         ${isUnpaid ? `
         <div style="display:flex; justify-content: flex-end; align-items: center; gap: 6px; border-top: 1px solid #f3f4f6; padding-top: 8px;">
           <div id="udh-actions-${u.id}" style="display:flex; gap:6px;">
             <button onclick="showPartialInput(${u.id})" style="padding:6px 10px; font-size:12px; background:#f59e0b; color:#fff; border:none; border-radius:4px; cursor:pointer;">Partially Paid</button>
-            <button onclick="markUdhaarPaid(${u.id})" style="padding:6px 10px; font-size:12px; background:#22c55e; color:#fff; border:none; border-radius:4px; cursor:pointer;">Pay Full</button>
+            <button onclick="markUdhaarPaid(${u.id})" style="padding:6px 10px; font-size:12px; background:#22c55e; color:#fff; border:none; border-radius:4px; cursor:pointer;">Fully Paid</button>
           </div>
           <div id="udh-partial-div-${u.id}" style="display:none; align-items: center; gap: 6px;">
             <input type="number" id="pay-udh-${u.id}" class="form-input" style="padding:6px; width:90px; font-size:13px; margin:0;" placeholder="Amount">
