@@ -1,706 +1,1652 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dukaan Dost · دکان دوست</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/feather-icons"></script>
-<style>
-  :root {
-    --primary: #F17F42;
-    --primary-hover: #E06A2F;
-    --bg-main: #F4F5F8;
-    --surface: #ffffff;
-    --border: #E8EBEF;
-    --text-main: #2D3142;
-    --text-muted: #8F95A3;
-    --success: #52C8A4;
-    --warning: #FFB347;
-    --danger: #FF6B6B;
-    --shadow-soft: 0 10px 30px rgba(45, 49, 66, 0.08);
-    --shadow-sm: 0 4px 10px rgba(45, 49, 66, 0.04);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', -apple-system, sans-serif; }
-  body { background: #E0E4EC; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 16px 8px; color: var(--text-main); }
-  .cemoji { font-style: normal; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"; filter: saturate(0.6) opacity(0.9) brightness(0.9); line-height: 1; display: inline-block; }
-  .phone-frame {
-    width: 360px;
-    min-height: 680px;
-    background: var(--surface);
-    border: none;
-    border-radius: 32px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.15);
-  }
-  .screen { display: none; flex-direction: column; height: 100%; background: var(--surface); }
-  .screen.active { display: flex; }
-  .status-bar { background: var(--surface); color: var(--text-main); padding: 14px 20px 6px; display: flex; justify-content: flex-end; align-items: center; gap: 6px; position: relative; z-index: 30; }
-  .phone-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 26px; background: #000; border-radius: 0 0 14px 14px; z-index: 20; }
-  .app-header { background: var(--surface); padding: 8px 20px 16px; color: var(--text-main); position: relative; z-index: 10; border-bottom: none; }
-  .app-header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; color: var(--text-main); }
-  .app-header .urdu { font-size: 13px; color: var(--text-muted); margin-top: 2px; direction: rtl; font-weight: 500; }
-  .nav-tabs { display: flex; background: var(--surface); padding: 0 16px 12px; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-  .nav-tabs::-webkit-scrollbar { display: none; }
-  .nav-tab { flex: 1; min-width: 76px; padding: 10px 6px; text-align: center; font-size: 12px; color: var(--text-muted); cursor: pointer; border: none; background: #F5F6F8; border-radius: 100px; transition: all 0.2s; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .nav-tab.active { color: #fff; background: var(--text-main); box-shadow: var(--shadow-sm); }
-  .screen-body { flex: 1; overflow-y: auto; padding: 20px 16px; background: var(--bg-main); border-radius: 24px 24px 0 0; }
-  .login-logo { background: var(--surface); padding: 32px 20px 24px; text-align: center; color: var(--text-main); }
-  .login-logo .icon { margin-bottom: 20px; display: flex; justify-content: center; color: var(--primary); font-size: 40px; }
-  .login-logo h2 { font-size: 28px; font-weight: 800; letter-spacing: -1px; }
-  .login-logo p { font-size: 13px; color: var(--text-muted); margin-top: 4px; direction: rtl; font-weight: 500; }
-  .login-form { padding: 24px 20px; flex: 1; background: var(--bg-main); border-radius: 32px 32px 0 0; }
-  .form-group { margin-bottom: 16px; }
-  .form-label { font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; display: block; }
-  .form-input { width: 100%; padding: 14px 16px; border: none; border-radius: 16px; font-size: 15px; background: #F5F6F8; color: var(--text-main); outline: none; transition: all 0.2s; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
-  .form-input:focus { background: #fff; box-shadow: 0 0 0 2px var(--primary), var(--shadow-sm); }
-  .btn-primary { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 100px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; transition: transform 0.2s, background 0.2s; box-shadow: var(--shadow-sm); }
-  .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: var(--shadow-soft); }
-  .btn-secondary { width: 100%; padding: 14px; background: #fff; color: var(--text-main); border: 2px solid #E2E4E9; border-radius: 100px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; transition: all 0.2s; }
-  .btn-secondary:hover { background: #F5F6F8; border-color: #D1D5DB; }
-  .search-bar { display: flex; align-items: center; gap: 10px; background: #fff; border: none; border-radius: 100px; padding: 12px 16px; margin-bottom: 20px; box-shadow: var(--shadow-sm); }
-  .search-bar input { flex: 1; border: none; background: transparent; font-size: 14px; color: var(--text-main); outline: none; font-weight: 500; }
-  .search-bar input::placeholder { color: var(--text-muted); font-weight: 400; }
-  .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-bottom: 24px; }
-  .product-card { background: #fff; border: none; border-radius: 16px; padding: 16px 12px; cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-soft); }
-  .product-card .picon { margin-bottom: 12px; color: var(--primary); display: flex; align-items: center; justify-content: center; height: 48px; width: 48px; background: #FFF3EB; border-radius: 100px; font-size: 24px; }
-  .product-card .pname { font-size: 14px; font-weight: 700; color: var(--text-main); line-height: 1.3; margin-bottom: 4px; }
-  .stock-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
-  .stock-label { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-top: 2px; display: flex; align-items: center; }
-  .dot-green { background: var(--success); }
-  .dot-yellow { background: var(--warning); }
-  .dot-red { background: var(--danger); }
-  .fab { position: absolute; bottom: 72px; right: 20px; width: 56px; height: 56px; background: var(--text-main); color: #fff; border: none; border-radius: 100px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 24px rgba(45, 49, 66, 0.2); z-index: 10; transition: transform 0.2s; font-size: 24px; }
-  .fab:hover { transform: scale(1.05) translateY(-4px); }
-  .edit-header-btn { background: #F5F6F8; color: var(--text-main); border: none; padding: 6px 14px; border-radius: 100px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background 0.2s; }
-  .edit-header-btn:hover { background: #E2E4E9; }
-  .back-btn { display: flex; align-items: center; gap: 6px; background: none; border: none; color: var(--text-main); font-size: 14px; font-weight: 600; cursor: pointer; padding: 0; margin-bottom: 8px; }
-  .detail-field { background: #fff; border-radius: 16px; padding: 16px 20px; margin-bottom: 12px; border: none; box-shadow: var(--shadow-sm); }
-  .detail-field .dlabel { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .detail-field .dlabel svg { width: 14px; height: 14px; }
-  .detail-field .dvalue { font-size: 18px; font-weight: 700; color: var(--text-main); }
-  .detail-field .durdu { font-size: 11px; color: var(--text-muted); direction: rtl; margin-top: 4px; font-weight: 500; }
-  .stock-bar-wrap { margin: 6px 0 4px; }
-  .stock-bar-bg { background: #F0F0F0; border-radius: 100px; height: 8px; width: 100%; overflow: hidden; }
-  .stock-bar-fill { height: 8px; border-radius: 100px; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
-  .profit-badge { display: inline-block; padding: 4px 12px; border-radius: 100px; font-size: 12px; background: #E6F8F3; color: #2C8C6B; font-weight: 700; margin-top: 6px; }
-  .record-sale-btn { width: 100%; padding: 16px; background: var(--primary); color: #fff; border: none; border-radius: 100px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 12px; box-shadow: var(--shadow-sm); }
-  .time-tabs { display: flex; background: #EAECEF; border-radius: 100px; padding: 4px; margin-bottom: 16px; border: none; }
-  .time-tab { flex: 1; padding: 10px 0; text-align: center; font-size: 13px; border: none; background: transparent; border-radius: 100px; cursor: pointer; color: var(--text-muted); transition: all 0.2s; font-weight: 600; }
-  .time-tab.active { background: #fff; color: var(--text-main); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-  .stat-card { background: #fff; border: none; border-radius: 16px; padding: 16px; box-shadow: var(--shadow-sm); }
-  .stat-card .slabel { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .stat-card .svalue { font-size: 20px; font-weight: 800; color: var(--text-main); }
-  .stat-card .svalue.green { color: var(--success); }
-  .section-title { font-size: 16px; font-weight: 800; color: var(--text-main); margin-bottom: 12px; margin-top: 8px; letter-spacing: -0.5px; }
-  .rank-card { display: flex; align-items: center; gap: 12px; background: #fff; border: none; border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; box-shadow: var(--shadow-sm); transition: transform 0.2s; }
-  .rank-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-soft); }
-  .rank-icon { color: var(--text-main); display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: #F5F6F8; border-radius: 12px; font-size: 20px; }
-  .rank-icon svg { width: 20px; height: 20px; }
-  .rank-card .rname { font-size: 15px; font-weight: 700; color: var(--text-main); }
-  .rank-card .rsub { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-top: 2px; }
-  .rank-badge { margin-left: auto; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 100px; }
-  .badge-green { background: #E6F8F3; color: #2C8C6B; }
-  .badge-amber { background: #FFF4E5; color: #D97706; }
-  .alert-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #FFF0F0; border: none; border-radius: 16px; margin-bottom: 10px; }
-  .alert-item .aname { font-size: 14px; color: #C53030; font-weight: 700; }
-  .alert-item .asub { font-size: 12px; color: #E53E3E; font-weight: 500; margin-top: 2px; }
-  .bottom-nav { display: flex; border-top: none; background: var(--surface); padding: 8px 12px 20px; border-radius: 0 0 32px 32px; box-shadow: 0 -4px 24px rgba(0,0,0,0.04); z-index: 20; }
-  .bnav-btn { flex: 1; padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; font-size: 10px; font-weight: 600; color: var(--text-muted); transition: all 0.2s; border-radius: 12px; }
-  .bnav-btn.active { color: var(--primary); background: #FFF3EB; }
-  .bnav-btn svg { width: 22px; height: 22px; stroke-width: 2.5; }
-  .settings-menu { display: none; position: absolute; top: 40px; right: 20px; background: #fff; border-radius: 16px; box-shadow: 0 12px 36px rgba(0,0,0,0.15); width: 200px; overflow: hidden; z-index: 100; border: none; }
-  .settings-menu.active { display: block; animation: scaleIn 0.2s ease-out; transform-origin: top right; }
-  @keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
-  .settings-item { width: 100%; text-align: left; padding: 14px 16px; background: none; border: none; border-bottom: 1px solid #F5F6F8; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 10px; transition: background 0.2s; font-family: 'Poppins', sans-serif; }
-  .settings-item:hover { background: #F5F6F8; }
-  .settings-item:last-child { border-bottom: none; }
-  .settings-item.danger { color: var(--danger); }
-  .settings-btn { background: #F5F6F8; border: none; color: var(--text-main); cursor: pointer; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 100px; transition: background 0.2s; }
-  .settings-btn:hover { background: #E2E4E9; }
-  .toast { background: var(--text-main); color: #fff; padding: 14px 20px; border-radius: 100px; font-size: 13px; font-weight: 600; text-align: center; box-shadow: 0 12px 24px rgba(0,0,0,0.2); animation: fadein 0.3s, fadeout 0.3s 2.7s; margin-top: 12px; pointer-events: auto; }
-  @keyframes fadein { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes fadeout { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-20px); } }
-  .plan-card { background: #fff; border: none; border-radius: 24px; padding: 24px 20px; margin-bottom: 16px; text-align: center; display: flex; flex-direction: column; position: relative; box-shadow: var(--shadow-sm); }
-  .plan-card h3 { font-size: 18px; font-weight: 800; color: var(--text-main); }
-  .plan-card .price { font-size: 28px; font-weight: 800; color: var(--primary); margin: 8px 0; }
-  .plan-card p { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 20px; font-weight: 500; }
-  .plan-card.highlight { background: #FFF3EB; }
-  .plan-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; font-size: 11px; padding: 4px 14px; border-radius: 100px; font-weight: 700; white-space: nowrap; box-shadow: var(--shadow-sm); }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dukaan Dost · دکان دوست</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/feather-icons"></script>
+  <style>
+    :root {
+      --primary: #F17F42;
+      --primary-hover: #E06A2F;
+      --bg-main: #F4F5F8;
+      --surface: #ffffff;
+      --border: #E8EBEF;
+      --text-main: #2D3142;
+      --text-muted: #8F95A3;
+      --success: #52C8A4;
+      --warning: #FFB347;
+      --danger: #FF6B6B;
+      --shadow-soft: 0 10px 30px rgba(45, 49, 66, 0.08);
+      --shadow-sm: 0 4px 10px rgba(45, 49, 66, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', -apple-system, sans-serif;
+    }
+
+    body {
+      background: #E0E4EC;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 16px 8px;
+      color: var(--text-main);
+    }
+
+    .cemoji {
+      font-style: normal;
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+      filter: saturate(0.6) opacity(0.9) brightness(0.9);
+      line-height: 1;
+      display: inline-block;
+    }
+
+    .phone-frame {
+      width: 360px;
+      height: 85vh;
+      min-height: 680px;
+      max-height: 840px;
+      background: var(--surface);
+      border: none;
+      border-radius: 32px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      background: var(--surface);
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .status-bar {
+      background: var(--surface);
+      color: var(--text-main);
+      padding: 14px 20px 6px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      z-index: 30;
+    }
+
+    .phone-notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 26px;
+      background: #000;
+      border-radius: 0 0 14px 14px;
+      z-index: 20;
+    }
+
+    .app-header {
+      background: var(--surface);
+      padding: 8px 20px 16px;
+      color: var(--text-main);
+      position: relative;
+      z-index: 10;
+      border-bottom: none;
+    }
+
+    .app-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text-main);
+    }
+
+    .app-header .urdu {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      direction: rtl;
+      font-weight: 500;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: var(--surface);
+      padding: 0 16px 12px;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      flex: 1;
+      min-width: 76px;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: none;
+      background: #F5F6F8;
+      border-radius: 100px;
+      transition: all 0.2s;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-tab.active {
+      color: #fff;
+      background: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .screen-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px 80px 16px;
+      background: var(--bg-main);
+      border-radius: 24px 24px 0 0;
+    }
+
+    .login-logo {
+      background: var(--surface);
+      padding: 32px 20px 24px;
+      text-align: center;
+      color: var(--text-main);
+    }
+
+    .login-logo .icon {
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: center;
+      color: var(--primary);
+      font-size: 40px;
+    }
+
+    .login-logo h2 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .login-logo p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      direction: rtl;
+      font-weight: 500;
+    }
+
+    .login-form {
+      padding: 24px 20px 80px 20px;
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg-main);
+      border-radius: 32px 32px 0 0;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 16px;
+      font-size: 15px;
+      background: #F5F6F8;
+      color: var(--text-main);
+      outline: none;
+      transition: all 0.2s;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .form-input:focus {
+      background: #fff;
+      box-shadow: 0 0 0 2px var(--primary), var(--shadow-sm);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 100px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform 0.2s, background 0.2s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 14px;
+      background: #fff;
+      color: var(--text-main);
+      border: 2px solid #E2E4E9;
+      border-radius: 100px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: #F5F6F8;
+      border-color: #D1D5DB;
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: none;
+      border-radius: 100px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-bar input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+      font-weight: 500;
+    }
+
+    .search-bar input::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-bottom: 24px;
+    }
+
+    .product-card {
+      background: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .product-card .picon {
+      margin-bottom: 12px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 48px;
+      width: 48px;
+      background: #FFF3EB;
+      border-radius: 100px;
+      font-size: 24px;
+    }
+
+    .product-card .pname {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+
+    .stock-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .stock-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+    }
+
+    .dot-green {
+      background: var(--success);
+    }
+
+    .dot-yellow {
+      background: var(--warning);
+    }
+
+    .dot-red {
+      background: var(--danger);
+    }
+
+    .fab {
+      position: absolute;
+      bottom: 72px;
+      right: 20px;
+      width: 56px;
+      height: 56px;
+      background: var(--text-main);
+      color: #fff;
+      border: none;
+      border-radius: 100px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 24px rgba(45, 49, 66, 0.2);
+      z-index: 10;
+      transition: transform 0.2s;
+      font-size: 24px;
+    }
+
+    .fab:hover {
+      transform: scale(1.05) translateY(-4px);
+    }
+
+    .edit-header-btn {
+      background: #F5F6F8;
+      color: var(--text-main);
+      border: none;
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .edit-header-btn:hover {
+      background: #E2E4E9;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 8px;
+    }
+
+    .detail-field {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      border: none;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .detail-field .dlabel {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .detail-field .dlabel svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .detail-field .dvalue {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .detail-field .durdu {
+      font-size: 11px;
+      color: var(--text-muted);
+      direction: rtl;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .stock-bar-wrap {
+      margin: 6px 0 4px;
+    }
+
+    .stock-bar-bg {
+      background: #F0F0F0;
+      border-radius: 100px;
+      height: 8px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .stock-bar-fill {
+      height: 8px;
+      border-radius: 100px;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .profit-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 12px;
+      background: #E6F8F3;
+      color: #2C8C6B;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .record-sale-btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 100px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .time-tabs {
+      display: flex;
+      background: #EAECEF;
+      border-radius: 100px;
+      padding: 4px;
+      margin-bottom: 16px;
+      border: none;
+    }
+
+    .time-tab {
+      flex: 1;
+      padding: 10px 0;
+      text-align: center;
+      font-size: 13px;
+      border: none;
+      background: transparent;
+      border-radius: 100px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      font-weight: 600;
+    }
+
+    .time-tab.active {
+      background: #fff;
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-card .slabel {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-card .svalue {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stat-card .svalue.green {
+      color: var(--success);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      margin-top: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .rank-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s;
+    }
+
+    .rank-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .rank-icon {
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: #F5F6F8;
+      border-radius: 12px;
+      font-size: 20px;
+    }
+
+    .rank-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .rank-card .rname {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .rank-card .rsub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .rank-badge {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 100px;
+    }
+
+    .badge-green {
+      background: #E6F8F3;
+      color: #2C8C6B;
+    }
+
+    .badge-amber {
+      background: #FFF4E5;
+      color: #D97706;
+    }
+
+    .alert-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: #FFF0F0;
+      border: none;
+      border-radius: 16px;
+      margin-bottom: 10px;
+    }
+
+    .alert-item .aname {
+      font-size: 14px;
+      color: #C53030;
+      font-weight: 700;
+    }
+
+    .alert-item .asub {
+      font-size: 12px;
+      color: #E53E3E;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .bottom-nav {
+      display: flex;
+      border-top: none;
+      background: var(--surface);
+      padding: 8px 12px 20px;
+      border-radius: 0 0 32px 32px;
+      box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.04);
+      z-index: 20;
+    }
+
+    .bnav-btn {
+      flex: 1;
+      padding: 10px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      border-radius: 12px;
+    }
+
+    .bnav-btn.active {
+      color: var(--primary);
+      background: #FFF3EB;
+    }
+
+    .bnav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2.5;
+    }
+
+    .settings-menu {
+      display: none;
+      position: absolute;
+      top: 40px;
+      right: 20px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
+      width: 200px;
+      overflow: hidden;
+      z-index: 100;
+      border: none;
+    }
+
+    .settings-menu.active {
+      display: block;
+      animation: scaleIn 0.2s ease-out;
+      transform-origin: top right;
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .settings-item {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      background: none;
+      border: none;
+      border-bottom: 1px solid #F5F6F8;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.2s;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .settings-item:hover {
+      background: #F5F6F8;
+    }
+
+    .settings-item:last-child {
+      border-bottom: none;
+    }
+
+    .settings-item.danger {
+      color: var(--danger);
+    }
+
+    .settings-btn {
+      background: #F5F6F8;
+      border: none;
+      color: var(--text-main);
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 100px;
+      transition: background 0.2s;
+    }
+
+    .settings-btn:hover {
+      background: #E2E4E9;
+    }
+
+    .toast {
+      background: var(--text-main);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+      animation: fadein 0.3s, fadeout 0.3s 2.7s;
+      margin-top: 12px;
+      pointer-events: auto;
+    }
+
+    @keyframes fadein {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeout {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      to {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+    }
+
+    .plan-card {
+      background: #fff;
+      border: none;
+      border-radius: 24px;
+      padding: 24px 20px;
+      margin-bottom: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .plan-card h3 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .plan-card .price {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 8px 0;
+    }
+
+    .plan-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    .plan-card.highlight {
+      background: #FFF3EB;
+    }
+
+    .plan-badge {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      padding: 4px 14px;
+      border-radius: 100px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+    }
+  </style>
 </head>
+
 <body>
 
-<div class="phone-frame">
-  <div class="status-bar">
-    <div class="phone-notch"></div>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20V4L2 20z"/></svg>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-    <svg width="18" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2" ry="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg>
-  </div>
-
-  <!-- LOGIN SCREEN -->
-  <div class="screen active" id="screen-login">
-    <div class="login-logo">
-      <img src="https://i.postimg.cc/BnYSnxHR/Full-Logo-Transparent-No-Buffer-(1).png" alt="Dukaan Dost" style="max-width: 140px; height: auto; margin-bottom: 10px; display: inline-block;">
-      <p>دکان دوست</p>
+  <div class="phone-frame">
+    <div class="status-bar">
+      <div class="phone-notch"></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 20h20V4L2 20z" />
+      </svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+        <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+        <line x1="12" y1="20" x2="12.01" y2="20" />
+      </svg>
+      <svg width="18" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="7" width="16" height="10" rx="2" ry="2" />
+        <line x1="22" y1="11" x2="22" y2="13" />
+      </svg>
     </div>
-    <div class="login-form">
-      <div class="form-group">
-        <label class="form-label">Phone Number · موبائل نمبر</label>
-        <input class="form-input" id="login-phone" type="tel" placeholder="03XXXXXXXXX" value="" maxlength="11" pattern="\d{11}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 11)">
-      </div>
-      <div class="form-group">
-        <label class="form-label">PIN · پاس ورڈ</label>
-        <input class="form-input" id="login-pin" type="password" placeholder="••••" value="" maxlength="4" pattern="\d{4}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4)">
-      </div>
-      <button class="btn-primary" onclick="signIn()">Sign In</button>
-      <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:16px;">Your data stays on your phone · آپ کا ڈیٹا محفوظ ہے</p>
-    </div>
-  </div>
 
-  <!-- MAIN SCREEN -->
-  <div class="screen" id="screen-main">
-    <div class="app-header">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-        <div>
-          <h1 id="header-title">Inventory · انوینٹری</h1>
-          <div class="urdu" id="store-name-display" ondblclick="changeStoreName()" style="cursor: pointer;" title="Double click to change">Ali General Store</div>
+    <!-- LOGIN SCREEN -->
+    <div class="screen active" id="screen-login">
+      <div class="login-logo">
+        <img src="https://i.postimg.cc/BnYSnxHR/Full-Logo-Transparent-No-Buffer-(1).png" alt="Dukaan Dost"
+          style="max-width: 140px; height: auto; margin-bottom: 10px; display: inline-block;">
+        <p>دکان دوست</p>
+      </div>
+      <div class="login-form">
+        <div class="form-group">
+          <label class="form-label">Phone Number · موبائل نمبر</label>
+          <input class="form-input" id="login-phone" type="tel" placeholder="03XXXXXXXXX" value="" maxlength="11"
+            pattern="\d{11}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 11)">
         </div>
-        <div style="display:flex;align-items:center;gap:6px;position:relative;">
-          <div style="color:var(--primary); display: flex; align-items: center;"><img src="https://i.postimg.cc/bJFk0G7m/Icon-Only-Transparent-No-Buffer-(1).png" alt="Icon" style="width: 24px; height: 24px;"></div>
-          <button class="settings-btn" onclick="toggleSettingsMenu()">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg>
-          </button>
-          
-          <div id="settings-menu" class="settings-menu">
-            <button class="settings-item" onclick="changeStoreName()"><i data-feather="edit-3" style="width:16px;height:16px;"></i> Change Store Name</button>
-            <button class="settings-item" onclick="openPaymentPlans()"><i data-feather="credit-card" style="width:16px;height:16px;"></i> Payment Plans</button>
-            <button class="settings-item danger" onclick="logout()"><i data-feather="log-out" style="width:16px;height:16px;"></i> Log Out</button>
+        <div class="form-group">
+          <label class="form-label">PIN · پاس ورڈ</label>
+          <input class="form-input" id="login-pin" type="password" placeholder="••••" value="" maxlength="4"
+            pattern="\d{4}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4)">
+        </div>
+        <button class="btn-primary" onclick="doLogin()">Login</button>
+        <p style="text-align:center; margin-top:16px; font-size:14px; color:var(--text-main);">Don't have an account? <a
+            href="#" onclick="goTo('screen-signup')"
+            style="color:var(--primary);font-weight:bold;text-decoration:none;">Create one</a></p>
+        <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:16px;">Your data stays on your
+          phone · آپ کا ڈیٹا محفوظ ہے</p>
+      </div>
+    </div>
+
+    <!-- SIGNUP SCREEN -->
+    <div class="screen" id="screen-signup">
+      <div class="login-logo">
+        <img src="https://i.postimg.cc/BnYSnxHR/Full-Logo-Transparent-No-Buffer-(1).png" alt="Dukaan Dost"
+          style="max-width: 140px; height: auto; margin-bottom: 10px; display: inline-block;">
+        <p>دکان دوست</p>
+      </div>
+      <div class="login-form">
+        <div class="form-group">
+          <label class="form-label">Phone Number · موبائل نمبر</label>
+          <input class="form-input" id="signup-phone" type="tel" placeholder="03XXXXXXXXX" value="" maxlength="11"
+            pattern="\d{11}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 11)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">PIN · پاس ورڈ</label>
+          <input class="form-input" id="signup-pin" type="password" placeholder="••••" value="" maxlength="4"
+            pattern="\d{4}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm PIN · پاس ورڈ کی تصدیق</label>
+          <input class="form-input" id="signup-confirm-pin" type="password" placeholder="••••" value="" maxlength="4"
+            pattern="\d{4}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4)">
+        </div>
+        <button class="btn-primary" onclick="doSignup()">Create Account</button>
+        <p style="text-align:center; margin-top:16px; font-size:14px; color:var(--text-main);">Already have an account?
+          <a href="#" onclick="goTo('screen-login')"
+            style="color:var(--primary);font-weight:bold;text-decoration:none;">Login</a></p>
+        <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:16px;">Your data stays on your
+          phone · آپ کا ڈیٹا محفوظ ہے</p>
+      </div>
+    </div>
+
+    <!-- MAIN SCREEN -->
+    <div class="screen" id="screen-main">
+      <div class="app-header">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <h1 id="header-title">Inventory · انوینٹری</h1>
+            <div class="urdu" id="store-name-display" ondblclick="changeStoreName()" style="cursor: pointer;"
+              title="Double click to change">Ali General Store</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;position:relative;">
+            <div style="color:var(--primary); display: flex; align-items: center;"><img
+                src="https://i.postimg.cc/bJFk0G7m/Icon-Only-Transparent-No-Buffer-(1).png" alt="Icon"
+                style="width: 24px; height: 24px;"></div>
+            <button class="settings-btn" onclick="toggleSettingsMenu()">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="1.5" />
+                <circle cx="19" cy="12" r="1.5" />
+                <circle cx="5" cy="12" r="1.5" />
+              </svg>
+            </button>
+
+            <div id="settings-menu" class="settings-menu">
+              <button class="settings-item" onclick="changeStoreName()"><i data-feather="edit-3"
+                  style="width:16px;height:16px;"></i> Change Store Name</button>
+              <button class="settings-item" onclick="openPaymentPlans()"><i data-feather="credit-card"
+                  style="width:16px;height:16px;"></i> Payment Plans</button>
+              <button class="settings-item danger" onclick="logout()"><i data-feather="log-out"
+                  style="width:16px;height:16px;"></i> Log Out</button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-    <div class="nav-tabs">
-      <button class="nav-tab active" id="tab-inventory" onclick="switchTab('inventory')"><span class="cemoji" style="font-size:20px;">📦</span>Inventory</button>
-      <button class="nav-tab" id="tab-stats" onclick="switchTab('stats')"><span class="cemoji" style="font-size:20px;">📊</span>Stats</button>
-      <button class="nav-tab" id="tab-expenses" onclick="switchTab('expenses')"><span class="cemoji" style="font-size:20px;">🧾</span>Expenses</button>
-      <button class="nav-tab" id="tab-udhaar" onclick="switchTab('udhaar')"><span class="cemoji" style="font-size:20px;">📓</span>Udhaar</button>
-    </div>
-    <div id="panel-inventory" class="screen-body">
-      <div class="search-bar">
-        <span style="color:var(--text-muted);display:flex;align-items:center;"><i data-feather="search" style="width:16px; height:16px;"></i></span>
-        <input placeholder="تلاش کریں · Search products..." oninput="filterProducts(this.value)">
+      <div class="nav-tabs">
+        <button class="nav-tab active" id="tab-inventory" onclick="switchTab('inventory')"><span class="cemoji"
+            style="font-size:20px;">📦</span>Inventory</button>
+        <button class="nav-tab" id="tab-stats" onclick="switchTab('stats')"><span class="cemoji"
+            style="font-size:20px;">📊</span>Stats</button>
+        <button class="nav-tab" id="tab-expenses" onclick="switchTab('expenses')"><span class="cemoji"
+            style="font-size:20px;">🧾</span>Expenses</button>
+        <button class="nav-tab" id="tab-udhaar" onclick="switchTab('udhaar')"><span class="cemoji"
+            style="font-size:20px;">📓</span>Udhaar</button>
       </div>
-      <div class="product-grid" id="product-grid"></div>
-    </div>
-    <div id="panel-stats" class="screen-body" style="display:none;">
-      <div class="time-tabs">
-        <button class="time-tab active" onclick="setTime(this,'today')">آج · Today</button>
-        <button class="time-tab" onclick="setTime(this,'week')">ہفتہ · Week</button>
-        <button class="time-tab" onclick="setTime(this,'month')">مہینہ · Month</button>
+      <div id="panel-inventory" class="screen-body">
+        <div class="search-bar">
+          <span style="color:var(--text-muted);display:flex;align-items:center;"><i data-feather="search"
+              style="width:16px; height:16px;"></i></span>
+          <input placeholder="تلاش کریں · Search products..." oninput="filterProducts(this.value)">
+        </div>
+        <div class="product-grid" id="product-grid"></div>
       </div>
-      <div id="stats-content"></div>
-    </div>
-    <div id="panel-expenses" class="screen-body" style="display:none;">
-      <div class="stat-grid">
-        <div style="grid-column: 1/-1; font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: -4px;">This Month · اس مہینے</div>
-        <div class="stat-card"><div class="slabel">Wages · تنخواہ</div><div class="svalue" id="exp-wages">Rs 0</div></div>
-        <div class="stat-card"><div class="slabel">Rent · کرایہ</div><div class="svalue" id="exp-rent">Rs 0</div></div>
-        <div class="stat-card"><div class="slabel">Bills · بل</div><div class="svalue" id="exp-bills">Rs 0</div></div>
-        <div class="stat-card"><div class="slabel">Other · دیگر</div><div class="svalue" id="exp-other">Rs 0</div></div>
-        
-        <div style="grid-column: 1/-1; font-size: 14px; font-weight: 700; color: var(--text-main); margin-top: 8px; margin-bottom: -4px;">Overall · کل</div>
-        <div class="stat-card" style="grid-column:1/-1;background:var(--primary);color:#fff;">
-          <div class="slabel" style="color:rgba(255,255,255,0.8);">Total Expenses · کل اخراجات</div>
-          <div class="svalue" style="color:#fff;font-size:32px;" id="exp-total">Rs 0</div>
-          <div style="font-size:13px; color:rgba(255,255,255,0.9); margin-top:8px; font-weight: 500;" id="exp-breakdown">Paid: Rs 0 | Pending: Rs 0</div>
+      <div id="panel-stats" class="screen-body" style="display:none;">
+        <div class="time-tabs">
+          <button class="time-tab active" onclick="setTime(this,'today')">آج · Today</button>
+          <button class="time-tab" onclick="setTime(this,'week')">ہفتہ · Week</button>
+          <button class="time-tab" onclick="setTime(this,'month')">مہینہ · Month</button>
+        </div>
+        <div id="stats-content"></div>
+      </div>
+      <div id="panel-expenses" class="screen-body" style="display:none;">
+        <div class="stat-grid">
+          <div
+            style="grid-column: 1/-1; font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: -4px;">
+            This Month · اس مہینے</div>
+          <div class="stat-card">
+            <div class="slabel">Wages · تنخواہ</div>
+            <div class="svalue" id="exp-wages">Rs 0</div>
+          </div>
+          <div class="stat-card">
+            <div class="slabel">Rent · کرایہ</div>
+            <div class="svalue" id="exp-rent">Rs 0</div>
+          </div>
+          <div class="stat-card">
+            <div class="slabel">Bills · بل</div>
+            <div class="svalue" id="exp-bills">Rs 0</div>
+          </div>
+          <div class="stat-card">
+            <div class="slabel">Other · دیگر</div>
+            <div class="svalue" id="exp-other">Rs 0</div>
+          </div>
+
+          <div
+            style="grid-column: 1/-1; font-size: 14px; font-weight: 700; color: var(--text-main); margin-top: 8px; margin-bottom: -4px;">
+            Overall · کل</div>
+          <div class="stat-card" style="grid-column:1/-1;background:var(--primary);color:#fff;">
+            <div class="slabel" style="color:rgba(255,255,255,0.8);">Total Expenses · کل اخراجات</div>
+            <div class="svalue" style="color:#fff;font-size:32px;" id="exp-total">Rs 0</div>
+            <div style="font-size:13px; color:rgba(255,255,255,0.9); margin-top:8px; font-weight: 500;"
+              id="exp-breakdown">Paid: Rs 0 | Pending: Rs 0</div>
+          </div>
+        </div>
+        <div style="margin-top: 16px;">
+          <button class="btn-primary" onclick="openAddExpense()">+ Add Expense · خرچہ درج کریں</button>
+          <button class="btn-secondary" onclick="openRecentExpenses()">Recent Expenses · حالیہ اخراجات</button>
         </div>
       </div>
-      <div style="margin-top: 16px;">
-        <button class="btn-primary" onclick="openAddExpense()">+ Add Expense · خرچہ درج کریں</button>
-        <button class="btn-secondary" onclick="openRecentExpenses()">Recent Expenses · حالیہ اخراجات</button>
+      <div id="panel-udhaar" class="screen-body" style="display:none;">
+        <div class="stat-grid" style="margin-bottom: 16px;">
+          <div class="stat-card" style="grid-column:1/-1;background:var(--primary);color:#fff;">
+            <div class="slabel" style="color:rgba(255,255,255,0.8);">Money Owed · باقی ادھار</div>
+            <div class="svalue" style="color:#fff;font-size:32px;" id="udh-total">Rs 0</div>
+            <div style="font-size:13px; color:rgba(255,255,255,0.9); margin-top:8px; font-weight: 500;"
+              id="udh-breakdown">Total: Rs 0 | Paid: Rs 0</div>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="openAddUdhaar()">+ Add Udhaar · ادھار درج کریں</button>
+
+        <div id="udh-highlights-container" style="display: none; margin-top: 16px;">
+          <div class="stat-card"
+            style="background:#fff; border:1px solid #e5e7eb; box-shadow:none; padding:12px; margin-bottom: 12px; cursor: pointer;"
+            onclick="toggleOldestUdhaarCard()">
+            <div class="slabel" style="color:#6b7280; font-size:10px;">Oldest Udhaar · پرانا ادھار</div>
+            <div class="svalue" id="udh-oldest-val" style="font-size:14px; font-weight:700;">-</div>
+            <div style="font-size:11px; color:var(--danger); margin-top:4px;" id="udh-oldest-sub">-</div>
+          </div>
+          <div id="udh-oldest-full" style="display: none; margin-bottom: 12px;"></div>
+
+          <div class="stat-card" id="udh-most-stat"
+            style="background:#fff; border:1px solid #e5e7eb; box-shadow:none; padding:12px; margin-bottom: 12px; cursor: pointer;"
+            onclick="toggleMostUdhaarCard()">
+            <div class="slabel" style="color:#6b7280; font-size:10px;">Highest Owed · سب سے زیادہ</div>
+            <div class="svalue" id="udh-most-val" style="font-size:14px; font-weight:700;">-</div>
+            <div style="font-size:11px; color:var(--primary); margin-top:4px; font-weight:600;" id="udh-most-sub">-
+            </div>
+          </div>
+          <div id="udh-most-full" style="display: none; margin-bottom: 12px;"></div>
+        </div>
+
+        <div class="section-title" style="margin-top: 16px;">Recent Udhaar · حالیہ ادھار</div>
+        <div id="udhaar-list"></div>
+        <button class="btn-secondary" style="margin-top: 12px;" onclick="openRecentUdhaar()">See More · مزید
+          دیکھیں</button>
       </div>
+      <button class="fab" id="fab-btn" onclick="openAddProduct()">+</button>
     </div>
-    <div id="panel-udhaar" class="screen-body" style="display:none;">
-      <div class="stat-grid" style="margin-bottom: 16px;">
-        <div class="stat-card" style="grid-column:1/-1;background:var(--primary);color:#fff;">
-          <div class="slabel" style="color:rgba(255,255,255,0.8);">Money Owed · باقی ادھار</div>
-          <div class="svalue" style="color:#fff;font-size:32px;" id="udh-total">Rs 0</div>
-          <div style="font-size:13px; color:rgba(255,255,255,0.9); margin-top:8px; font-weight: 500;" id="udh-breakdown">Total: Rs 0 | Paid: Rs 0</div>
+
+    <!-- PRODUCT DETAIL SCREEN -->
+    <div class="screen" id="screen-detail">
+      <div class="app-header">
+        <button class="back-btn" onclick="goBack()"><i data-feather="arrow-left" style="width:16px;height:16px;"></i>
+          Back</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h1 id="detail-title" style="font-size:20px;font-weight:500;"></h1>
+          <div style="display:flex; gap:8px;">
+            <button class="edit-header-btn" style="background:var(--success);color:#fff;"
+              onclick="openRestockProduct()"><i data-feather="plus-circle" style="width:14px;height:14px;"></i>
+              Restock</button>
+            <button class="edit-header-btn" id="detail-edit-btn" onclick="editProduct()"><i data-feather="edit-2"
+                style="width:14px;height:14px;"></i> Edit</button>
+          </div>
         </div>
       </div>
-      <button class="btn-primary" onclick="openAddUdhaar()">+ Add Udhaar · ادھار درج کریں</button>
-      
-      <div id="udh-highlights-container" style="display: none; margin-top: 16px;">
-        <div class="stat-card" style="background:#fff; border:1px solid #e5e7eb; box-shadow:none; padding:12px; margin-bottom: 12px; cursor: pointer;" onclick="toggleOldestUdhaarCard()">
-          <div class="slabel" style="color:#6b7280; font-size:10px;">Oldest Udhaar · پرانا ادھار</div>
-          <div class="svalue" id="udh-oldest-val" style="font-size:14px; font-weight:700;">-</div>
-          <div style="font-size:11px; color:var(--danger); margin-top:4px;" id="udh-oldest-sub">-</div>
+      <div class="screen-body" id="detail-body"></div>
+    </div>
+
+    <!-- EDIT PRODUCT SCREEN -->
+    <div class="screen" id="screen-edit-product">
+      <div class="app-header">
+        <button class="back-btn" onclick="cancelEdit()"><i data-feather="arrow-left"
+            style="width:16px;height:16px;"></i> Cancel</button>
+        <h1 style="font-size:20px;font-weight:500;display:flex;align-items:center;gap:8px;"><i data-feather="edit-2"
+            style="width:20px;height:20px;"></i> Edit Product</h1>
+      </div>
+      <div class="screen-body">
+        <div class="form-group"><label class="form-label">Product Name · سامان کا نام</label><input class="form-input"
+            id="edit-name" placeholder="e.g. Dettol Soap"></div>
+        <div class="form-group"><label class="form-label">Supplier / Warehouse · گودام</label><input class="form-input"
+            id="edit-supplier" placeholder="e.g. Karachi Wholesale"></div>
+        <div class="form-group"><label class="form-label">Quantity Bought · خریدی تعداد</label><input class="form-input"
+            id="edit-qty" type="number" min="0" placeholder="100"
+            oninput="this.value = this.value.replace(/[^0-9]/g, ''); onEditQtyChange()"></div>
+        <div class="form-group"><label class="form-label">Cost Price (PKR) · خریدی قیمت</label><input class="form-input"
+            id="edit-cost" type="number" min="0" placeholder="25"
+            oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+        <div class="form-group"><label class="form-label">Selling Price (PKR) · بکری قیمت</label><input
+            class="form-input" id="edit-sell" type="number" min="0" placeholder="35"
+            oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+        <div class="form-group"><label class="form-label">Remaining Stock · باقی سامان</label><input class="form-input"
+            id="edit-remaining" type="number" min="0" placeholder="50"
+            oninput="this.value = this.value.replace(/[^0-9]/g, ''); onEditRemChange()"></div>
+        <div id="edit-sold-display"
+          style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:13px; color:#065f46; display:flex; justify-content:space-between; align-items:center;">
+          <span style="display:flex;align-items:center;gap:6px;"><i data-feather="check-circle"
+              style="width:14px;height:14px;"></i> Units Sold · بیچا ہوا</span>
+          <span id="edit-sold-value" style="font-weight:600; font-size:15px;">0</span>
         </div>
-        <div id="udh-oldest-full" style="display: none; margin-bottom: 12px;"></div>
+        <button class="btn-primary" onclick="saveEditProduct()">محفوظ کریں · Save Changes</button>
+      </div>
+    </div>
 
-        <div class="stat-card" id="udh-most-stat" style="background:#fff; border:1px solid #e5e7eb; box-shadow:none; padding:12px; margin-bottom: 12px; cursor: pointer;" onclick="toggleMostUdhaarCard()">
-          <div class="slabel" style="color:#6b7280; font-size:10px;">Highest Owed · سب سے زیادہ</div>
-          <div class="svalue" id="udh-most-val" style="font-size:14px; font-weight:700;">-</div>
-          <div style="font-size:11px; color:var(--primary); margin-top:4px; font-weight:600;" id="udh-most-sub">-</div>
+    <!-- PAYMENT PLANS SCREEN -->
+    <div class="screen" id="screen-plans">
+      <div class="app-header">
+        <button class="back-btn" onclick="goBack()"><i data-feather="arrow-left" style="width:16px;height:16px;"></i>
+          Back</button>
+        <h1 style="font-size:20px;font-weight:500;display:flex;align-items:center;gap:8px;"><i
+            data-feather="credit-card" style="width:20px;height:20px;"></i> Payment Plans</h1>
+      </div>
+      <div class="screen-body">
+        <div class="plan-card highlight">
+          <div class="plan-badge">Most Popular</div>
+          <h3>Free Trial</h3>
+          <div class="price">Free</div>
+          <p>First 3 months completely free. Try out all features without paying a single rupee.</p>
+          <button class="btn-primary" onclick="showToast('Free Trial Activated!')">Start Free Trial</button>
         </div>
-        <div id="udh-most-full" style="display: none; margin-bottom: 12px;"></div>
-      </div>
-
-      <div class="section-title" style="margin-top: 16px;">Recent Udhaar · حالیہ ادھار</div>
-      <div id="udhaar-list"></div>
-      <button class="btn-secondary" style="margin-top: 12px;" onclick="openRecentUdhaar()">See More · مزید دیکھیں</button>
-    </div>
-    <button class="fab" id="fab-btn" onclick="openAddProduct()">+</button>
-  </div>
-
-  <!-- PRODUCT DETAIL SCREEN -->
-  <div class="screen" id="screen-detail">
-    <div class="app-header">
-      <button class="back-btn" onclick="goBack()"><i data-feather="arrow-left" style="width:16px;height:16px;"></i> Back</button>
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h1 id="detail-title" style="font-size:20px;font-weight:500;"></h1>
-        <div style="display:flex; gap:8px;">
-          <button class="edit-header-btn" style="background:var(--success);color:#fff;" onclick="openRestockProduct()"><i data-feather="plus-circle" style="width:14px;height:14px;"></i> Restock</button>
-          <button class="edit-header-btn" id="detail-edit-btn" onclick="editProduct()"><i data-feather="edit-2" style="width:14px;height:14px;"></i> Edit</button>
+        <div class="plan-card">
+          <h3>Monthly Plan</h3>
+          <div class="price">Rs 2,000<span style="font-size:14px;color:#6b7280;font-weight:normal;">/mo</span></div>
+          <p>Billed every month. Perfect for small businesses starting out.</p>
+          <button class="btn-secondary" onclick="showToast('Monthly Plan Selected!')">Choose Monthly</button>
+        </div>
+        <div class="plan-card">
+          <h3>Yearly Plan</h3>
+          <div class="price">Rs 20,000<span style="font-size:14px;color:#6b7280;font-weight:normal;">/yr</span></div>
+          <p>Billed once a year. Save Rs 4,000 annually with this plan.</p>
+          <button class="btn-secondary" onclick="showToast('Yearly Plan Selected!')">Choose Yearly</button>
         </div>
       </div>
     </div>
-    <div class="screen-body" id="detail-body"></div>
-  </div>
 
-  <!-- EDIT PRODUCT SCREEN -->
-  <div class="screen" id="screen-edit-product">
-    <div class="app-header">
-      <button class="back-btn" onclick="cancelEdit()"><i data-feather="arrow-left" style="width:16px;height:16px;"></i> Cancel</button>
-      <h1 style="font-size:20px;font-weight:500;display:flex;align-items:center;gap:8px;"><i data-feather="edit-2" style="width:20px;height:20px;"></i> Edit Product</h1>
-    </div>
-    <div class="screen-body">
-      <div class="form-group"><label class="form-label">Product Name · سامان کا نام</label><input class="form-input" id="edit-name" placeholder="e.g. Dettol Soap"></div>
-      <div class="form-group"><label class="form-label">Supplier / Warehouse · گودام</label><input class="form-input" id="edit-supplier" placeholder="e.g. Karachi Wholesale"></div>
-      <div class="form-group"><label class="form-label">Quantity Bought · خریدی تعداد</label><input class="form-input" id="edit-qty" type="number" min="0" placeholder="100" oninput="this.value = this.value.replace(/[^0-9]/g, ''); onEditQtyChange()"></div>
-      <div class="form-group"><label class="form-label">Cost Price (PKR) · خریدی قیمت</label><input class="form-input" id="edit-cost" type="number" min="0" placeholder="25" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
-      <div class="form-group"><label class="form-label">Selling Price (PKR) · بکری قیمت</label><input class="form-input" id="edit-sell" type="number" min="0" placeholder="35" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
-      <div class="form-group"><label class="form-label">Remaining Stock · باقی سامان</label><input class="form-input" id="edit-remaining" type="number" min="0" placeholder="50" oninput="this.value = this.value.replace(/[^0-9]/g, ''); onEditRemChange()"></div>
-      <div id="edit-sold-display" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:13px; color:#065f46; display:flex; justify-content:space-between; align-items:center;">
-        <span style="display:flex;align-items:center;gap:6px;"><i data-feather="check-circle" style="width:14px;height:14px;"></i> Units Sold · بیچا ہوا</span>
-        <span id="edit-sold-value" style="font-weight:600; font-size:15px;">0</span>
+    <!-- ADD PRODUCT SCREEN -->
+    <div class="screen" id="screen-add">
+      <div class="app-header">
+        <button class="back-btn" onclick="goBack()"><i data-feather="arrow-left" style="width:16px;height:16px;"></i>
+          Cancel</button>
+        <h1 style="font-size:20px;font-weight:500;">نیا سامان · Add Product</h1>
       </div>
-      <button class="btn-primary" onclick="saveEditProduct()">محفوظ کریں · Save Changes</button>
-    </div>
-  </div>
-
-  <!-- PAYMENT PLANS SCREEN -->
-  <div class="screen" id="screen-plans">
-    <div class="app-header">
-      <button class="back-btn" onclick="goBack()"><i data-feather="arrow-left" style="width:16px;height:16px;"></i> Back</button>
-      <h1 style="font-size:20px;font-weight:500;display:flex;align-items:center;gap:8px;"><i data-feather="credit-card" style="width:20px;height:20px;"></i> Payment Plans</h1>
-    </div>
-    <div class="screen-body">
-      <div class="plan-card highlight">
-        <div class="plan-badge">Most Popular</div>
-        <h3>Free Trial</h3>
-        <div class="price">Free</div>
-        <p>First 3 months completely free. Try out all features without paying a single rupee.</p>
-        <button class="btn-primary" onclick="showToast('Free Trial Activated!')">Start Free Trial</button>
-      </div>
-      <div class="plan-card">
-        <h3>Monthly Plan</h3>
-        <div class="price">Rs 2,000<span style="font-size:14px;color:#6b7280;font-weight:normal;">/mo</span></div>
-        <p>Billed every month. Perfect for small businesses starting out.</p>
-        <button class="btn-secondary" onclick="showToast('Monthly Plan Selected!')">Choose Monthly</button>
-      </div>
-      <div class="plan-card">
-        <h3>Yearly Plan</h3>
-        <div class="price">Rs 20,000<span style="font-size:14px;color:#6b7280;font-weight:normal;">/yr</span></div>
-        <p>Billed once a year. Save Rs 4,000 annually with this plan.</p>
-        <button class="btn-secondary" onclick="showToast('Yearly Plan Selected!')">Choose Yearly</button>
+      <div class="screen-body">
+        <div class="form-group"><label class="form-label">Product Name · سامان کا نام</label><input class="form-input"
+            id="new-name" placeholder="e.g. Dettol Soap"></div>
+        <div class="form-group"><label class="form-label">Supplier / Warehouse · گودام</label><input class="form-input"
+            id="new-supplier" placeholder="e.g. Karachi Wholesale"></div>
+        <div class="form-group"><label class="form-label">Quantity Bought · خریدی تعداد</label><input class="form-input"
+            id="new-qty" type="number" min="0" placeholder="100"
+            oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+        <div class="form-group"><label class="form-label">Cost Price (PKR) · خریدی قیمت</label><input class="form-input"
+            id="new-cost" type="number" min="0" placeholder="25"
+            oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+        <div class="form-group"><label class="form-label">Selling Price (PKR) · بکری قیمت</label><input
+            class="form-input" id="new-sell" type="number" min="0" placeholder="35"
+            oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+        <button class="btn-primary" onclick="saveProduct()">محفوظ کریں · Save Product</button>
       </div>
     </div>
-  </div>
 
-  <!-- ADD PRODUCT SCREEN -->
-  <div class="screen" id="screen-add">
-    <div class="app-header">
-      <button class="back-btn" onclick="goBack()"><i data-feather="arrow-left" style="width:16px;height:16px;"></i> Cancel</button>
-      <h1 style="font-size:20px;font-weight:500;">نیا سامان · Add Product</h1>
-    </div>
-    <div class="screen-body">
-      <div class="form-group"><label class="form-label">Product Name · سامان کا نام</label><input class="form-input" id="new-name" placeholder="e.g. Dettol Soap"></div>
-      <div class="form-group"><label class="form-label">Supplier / Warehouse · گودام</label><input class="form-input" id="new-supplier" placeholder="e.g. Karachi Wholesale"></div>
-      <div class="form-group"><label class="form-label">Quantity Bought · خریدی تعداد</label><input class="form-input" id="new-qty" type="number" min="0" placeholder="100" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
-      <div class="form-group"><label class="form-label">Cost Price (PKR) · خریدی قیمت</label><input class="form-input" id="new-cost" type="number" min="0" placeholder="25" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
-      <div class="form-group"><label class="form-label">Selling Price (PKR) · بکری قیمت</label><input class="form-input" id="new-sell" type="number" min="0" placeholder="35" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
-      <button class="btn-primary" onclick="saveProduct()">محفوظ کریں · Save Product</button>
-    </div>
-  </div>
-
-  <!-- ADD EXPENSE SCREEN -->
-  <div class="screen" id="screen-add-expense">
-    <div class="app-header">
-      <button class="back-btn" onclick="goBack()"><i data-feather="arrow-left" style="width:16px;height:16px;"></i> Cancel</button>
-      <h1 style="font-size:20px;font-weight:500;">نیا خرچہ · Add Expense</h1>
-    </div>
-    <div class="screen-body">
-      <div class="form-group">
-        <label class="form-label">Expense Type · خرچے کی قسم</label>
-        <select class="form-input" id="exp-new-type" style="appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%231a472a%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 14px top 50%; background-size: 12px auto;">
-          <option value="wages">Wages · تنخواہ</option>
-          <option value="rent">Rent · کرایہ</option>
-          <option value="bills">Bills · بل</option>
-          <option value="other">Other · دیگر</option>
-        </select>
+    <!-- ADD EXPENSE SCREEN -->
+    <div class="screen" id="screen-add-expense">
+      <div class="app-header">
+        <button class="back-btn" onclick="goBack()"><i data-feather="arrow-left" style="width:16px;height:16px;"></i>
+          Cancel</button>
+        <h1 style="font-size:20px;font-weight:500;">نیا خرچہ · Add Expense</h1>
       </div>
-      <div class="form-group">
-        <label class="form-label">Status · حیثیت</label>
-        <select class="form-input" id="exp-new-status" style="appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%231a472a%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 14px top 50%; background-size: 12px auto;">
-          <option value="paid">Already Paid · ادا کر دیا</option>
-          <option value="unpaid">Future/Pending · ابھی ادا نہیں کیا</option>
-        </select>
+      <div class="screen-body">
+        <div class="form-group">
+          <label class="form-label">Expense Type · خرچے کی قسم</label>
+          <select class="form-input" id="exp-new-type"
+            style="appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%231a472a%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 14px top 50%; background-size: 12px auto;">
+            <option value="wages">Wages · تنخواہ</option>
+            <option value="rent">Rent · کرایہ</option>
+            <option value="bills">Bills · بل</option>
+            <option value="other">Other · دیگر</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status · حیثیت</label>
+          <select class="form-input" id="exp-new-status"
+            style="appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%231a472a%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 14px top 50%; background-size: 12px auto;">
+            <option value="paid">Already Paid · ادا کر دیا</option>
+            <option value="unpaid">Future/Pending · ابھی ادا نہیں کیا</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Amount (PKR) · رقم</label><input class="form-input"
+            id="exp-new-amount" type="number" min="0" placeholder="5000"
+            oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+        <div class="form-group"><label class="form-label">Description (Optional) · تفصیل</label><input
+            class="form-input" id="exp-new-desc" placeholder="e.g. Electricity Bill"></div>
+        <button class="btn-primary" onclick="saveExpense()">محفوظ کریں · Save Expense</button>
       </div>
-      <div class="form-group"><label class="form-label">Amount (PKR) · رقم</label><input class="form-input" id="exp-new-amount" type="number" min="0" placeholder="5000" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
-      <div class="form-group"><label class="form-label">Description (Optional) · تفصیل</label><input class="form-input" id="exp-new-desc" placeholder="e.g. Electricity Bill"></div>
-      <button class="btn-primary" onclick="saveExpense()">محفوظ کریں · Save Expense</button>
     </div>
-  </div>
 
-  <!-- RECENT EXPENSES SCREEN -->
-  <div class="screen" id="screen-recent-expenses">
-    <div class="app-header">
-      <button class="back-btn" onclick="goBack()">← Back</button>
-      <h1 style="font-size:20px;font-weight:500;">Recent Expenses · حالیہ اخراجات</h1>
-    </div>
-    <div class="screen-body" id="categorized-expenses-list">
-      <!-- Generated dynamically by renderCategorizedExpenses -->
-    </div>
-  </div>
-
-  <!-- RECENT UDHAAR SCREEN -->
-  <div class="screen" id="screen-recent-udhaar">
-    <div class="app-header">
-      <button class="back-btn" onclick="goBack()"><i data-feather="arrow-left" style="width:16px;height:16px;"></i> Back</button>
-      <h1 style="font-size:20px;font-weight:500;">All Udhaar · تمام ادھار</h1>
-    </div>
-    <div class="screen-body">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px;">
-        <div class="section-title" id="recent-udhaar-title" style="margin:0;">Recent Udhaar · حالیہ ادھار</div>
-        <button id="toggle-udhaar-history-btn" class="btn-secondary" style="width:auto; margin:0; padding:6px 12px; font-size:12px;" onclick="toggleUdhaarHistory()">Paid History · ادا شدہ ہسٹری</button>
+    <!-- RECENT EXPENSES SCREEN -->
+    <div class="screen" id="screen-recent-expenses">
+      <div class="app-header">
+        <button class="back-btn" onclick="goBack()">← Back</button>
+        <h1 style="font-size:20px;font-weight:500;">Recent Expenses · حالیہ اخراجات</h1>
       </div>
-      <div id="recent-udhaar-list"></div>
+      <div class="screen-body" id="categorized-expenses-list">
+        <!-- Generated dynamically by renderCategorizedExpenses -->
+      </div>
+    </div>
+
+    <!-- RECENT UDHAAR SCREEN -->
+    <div class="screen" id="screen-recent-udhaar">
+      <div class="app-header">
+        <button class="back-btn" onclick="goBack()"><i data-feather="arrow-left" style="width:16px;height:16px;"></i>
+          Back</button>
+        <h1 style="font-size:20px;font-weight:500;">All Udhaar · تمام ادھار</h1>
+      </div>
+      <div class="screen-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px;">
+          <div class="section-title" id="recent-udhaar-title" style="margin:0;">Recent Udhaar · حالیہ ادھار</div>
+          <button id="toggle-udhaar-history-btn" class="btn-secondary"
+            style="width:auto; margin:0; padding:6px 12px; font-size:12px;" onclick="toggleUdhaarHistory()">Paid History
+            · ادا شدہ ہسٹری</button>
+        </div>
+        <div id="recent-udhaar-list"></div>
+      </div>
+    </div>
+
+    <!-- ADD UDHAAR SCREEN -->
+    <div class="screen" id="screen-add-udhaar">
+      <div class="app-header">
+        <button class="back-btn" onclick="goBack()"><i data-feather="arrow-left" style="width:16px;height:16px;"></i>
+          Cancel</button>
+        <h1 style="font-size:20px;font-weight:500;">نیا ادھار · Add Udhaar</h1>
+      </div>
+      <div class="screen-body">
+        <div class="form-group"><label class="form-label">Amount Given (PKR) · رقم</label><input class="form-input"
+            id="udh-new-amount" type="number" min="0" placeholder="e.g. 500"
+            oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+        <div class="form-group"><label class="form-label">Customer Name (Optional) · گاہک کا نام</label><input
+            class="form-input" id="udh-new-name" placeholder="e.g. Ali"></div>
+        <button class="btn-primary" onclick="saveUdhaar()">محفوظ کریں · Save Udhaar</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CUSTOM MODAL COMPONENT -->
+  <div id="custom-modal"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); z-index:1000; justify-content:center; align-items:center; backdrop-filter:blur(2px);">
+    <div
+      style="background:#fff; width:85%; max-width:320px; border-radius:24px; padding:24px; box-shadow:0 24px 48px rgba(0,0,0,0.2); text-align:center;">
+      <div id="modal-icon"
+        style="width:56px; height:56px; border-radius:100px; display:flex; align-items:center; justify-content:center; font-size:24px; margin:0 auto 16px;">
+      </div>
+      <h3 id="modal-title" style="font-size:18px; font-weight:700; color:var(--text-main); margin-bottom:8px;"></h3>
+      <p id="modal-desc" style="font-size:14px; color:var(--text-muted); margin-bottom:24px; line-height:1.5;"></p>
+
+      <div id="modal-input-container" style="display:none; margin-bottom:24px; text-align:left;">
+        <input type="number" id="modal-input" class="form-input" placeholder="e.g. 50">
+      </div>
+
+      <div style="display:flex; gap:12px;">
+        <button id="modal-cancel-btn"
+          style="flex:1; padding:14px; background:#F5F6F8; color:var(--text-main); border:none; border-radius:100px; font-weight:600; font-size:14px; cursor:pointer;"
+          onclick="closeModal()">Cancel</button>
+        <button id="modal-confirm-btn"
+          style="flex:1; padding:14px; border:none; border-radius:100px; font-weight:600; font-size:14px; cursor:pointer; color:#fff;"></button>
+      </div>
     </div>
   </div>
 
-  <!-- ADD UDHAAR SCREEN -->
-  <div class="screen" id="screen-add-udhaar">
-    <div class="app-header">
-      <button class="back-btn" onclick="goBack()"><i data-feather="arrow-left" style="width:16px;height:16px;"></i> Cancel</button>
-      <h1 style="font-size:20px;font-weight:500;">نیا ادھار · Add Udhaar</h1>
-    </div>
-    <div class="screen-body">
-      <div class="form-group"><label class="form-label">Amount Given (PKR) · رقم</label><input class="form-input" id="udh-new-amount" type="number" min="0" placeholder="e.g. 500" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
-      <div class="form-group"><label class="form-label">Customer Name (Optional) · گاہک کا نام</label><input class="form-input" id="udh-new-name" placeholder="e.g. Ali"></div>
-      <button class="btn-primary" onclick="saveUdhaar()">محفوظ کریں · Save Udhaar</button>
-    </div>
-  </div>
+  <script>
+    let modalConfirmCallback = null;
 
-</div>
+    function showCustomModal(options) {
+      const modal = document.getElementById('custom-modal');
+      const icon = document.getElementById('modal-icon');
+      const title = document.getElementById('modal-title');
+      const desc = document.getElementById('modal-desc');
+      const inputContainer = document.getElementById('modal-input-container');
+      const input = document.getElementById('modal-input');
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      const cancelBtn = document.getElementById('modal-cancel-btn');
 
-<!-- CUSTOM MODAL COMPONENT -->
-<div id="custom-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); z-index:1000; justify-content:center; align-items:center; backdrop-filter:blur(2px);">
-  <div style="background:#fff; width:85%; max-width:320px; border-radius:24px; padding:24px; box-shadow:0 24px 48px rgba(0,0,0,0.2); text-align:center;">
-    <div id="modal-icon" style="width:56px; height:56px; border-radius:100px; display:flex; align-items:center; justify-content:center; font-size:24px; margin:0 auto 16px;"></div>
-    <h3 id="modal-title" style="font-size:18px; font-weight:700; color:var(--text-main); margin-bottom:8px;"></h3>
-    <p id="modal-desc" style="font-size:14px; color:var(--text-muted); margin-bottom:24px; line-height:1.5;"></p>
-    
-    <div id="modal-input-container" style="display:none; margin-bottom:24px; text-align:left;">
-      <input type="number" id="modal-input" class="form-input" placeholder="e.g. 50">
-    </div>
-    
-    <div style="display:flex; gap:12px;">
-      <button id="modal-cancel-btn" style="flex:1; padding:14px; background:#F5F6F8; color:var(--text-main); border:none; border-radius:100px; font-weight:600; font-size:14px; cursor:pointer;" onclick="closeModal()">Cancel</button>
-      <button id="modal-confirm-btn" style="flex:1; padding:14px; border:none; border-radius:100px; font-weight:600; font-size:14px; cursor:pointer; color:#fff;"></button>
-    </div>
-  </div>
-</div>
+      icon.innerHTML = options.icon || 'ℹ️';
+      icon.style.background = options.iconBg || '#F5F6F8';
+      title.innerHTML = options.title || '';
+      desc.innerHTML = options.desc || '';
 
-<script>
-let modalConfirmCallback = null;
+      if (options.showInput) {
+        inputContainer.style.display = 'block';
+        input.value = '';
+        setTimeout(() => input.focus(), 100);
+      } else {
+        inputContainer.style.display = 'none';
+      }
 
-function showCustomModal(options) {
-  const modal = document.getElementById('custom-modal');
-  const icon = document.getElementById('modal-icon');
-  const title = document.getElementById('modal-title');
-  const desc = document.getElementById('modal-desc');
-  const inputContainer = document.getElementById('modal-input-container');
-  const input = document.getElementById('modal-input');
-  const confirmBtn = document.getElementById('modal-confirm-btn');
-  const cancelBtn = document.getElementById('modal-cancel-btn');
-  
-  icon.innerHTML = options.icon || 'ℹ️';
-  icon.style.background = options.iconBg || '#F5F6F8';
-  title.innerHTML = options.title || '';
-  desc.innerHTML = options.desc || '';
-  
-  if (options.showInput) {
-    inputContainer.style.display = 'block';
-    input.value = '';
-    setTimeout(() => input.focus(), 100);
-  } else {
-    inputContainer.style.display = 'none';
-  }
-  
-  confirmBtn.innerHTML = options.confirmText || 'Confirm';
-  confirmBtn.style.background = options.confirmColor || 'var(--primary)';
-  cancelBtn.innerHTML = options.cancelText || 'Cancel';
-  
-  modalConfirmCallback = () => {
-    if (options.showInput) {
-      options.onConfirm(input.value);
-    } else {
-      options.onConfirm();
+      confirmBtn.innerHTML = options.confirmText || 'Confirm';
+      confirmBtn.style.background = options.confirmColor || 'var(--primary)';
+      cancelBtn.innerHTML = options.cancelText || 'Cancel';
+
+      modalConfirmCallback = () => {
+        if (options.showInput) {
+          options.onConfirm(input.value);
+        } else {
+          options.onConfirm();
+        }
+      };
+
+      confirmBtn.onclick = modalConfirmCallback;
+
+      modal.style.display = 'flex';
     }
-  };
-  
-  confirmBtn.onclick = modalConfirmCallback;
-  
-  modal.style.display = 'flex';
-}
 
-function closeModal() {
-  document.getElementById('custom-modal').style.display = 'none';
-  modalConfirmCallback = null;
-}
-
-function showToast(msg) {
-  let container = document.getElementById('toast-container');
-  if (!container) {
-    container = document.createElement('div');
-    container.id = 'toast-container';
-    container.style.cssText = 'position:absolute;top:60px;left:50%;transform:translateX(-50%);z-index:1000;display:flex;flex-direction:column;gap:8px;width:90%;pointer-events:none;align-items:center;';
-    document.querySelector('.phone-frame').appendChild(container);
-  }
-  const toast = document.createElement('div');
-  toast.className = 'toast';
-  toast.textContent = msg;
-  container.appendChild(toast);
-  setTimeout(() => { toast.remove(); }, 3000);
-}
-
-const DEFAULT_PRODUCTS = [
-  { id:1, name:'Dettol Soap', icon:'🧼', supplier:'Karachi Wholesale', qty:120, cost:25, sell:35, sold:87 }
-];
-
-let PRODUCTS = [];
-let EXPENSES = [];
-let UDHAAR = [];
-let APP_STATS = null;
-let currentUserPhone = null;
-let currentTab = 'inventory';
-let currentTime = 'today';
-
-function hashPIN(pin) {
-  let hash = 5381;
-  for (let i = 0; i < pin.length; i++) {
-    hash = ((hash << 5) + hash) + pin.charCodeAt(i);
-  }
-  return hash.toString(16);
-}
-
-function saveData() {
-  if (!currentUserPhone) return;
-  const userKey = 'dukaan_user_' + currentUserPhone;
-  const userData = JSON.parse(localStorage.getItem(userKey) || '{}');
-  userData.products = PRODUCTS;
-  userData.expenses = EXPENSES;
-  userData.udhaar = UDHAAR;
-  userData.appStats = APP_STATS;
-  userData.storeName = document.getElementById('store-name-display').innerText;
-  localStorage.setItem(userKey, JSON.stringify(userData));
-}
-
-function signIn() {
-  const phone = document.getElementById('login-phone').value.trim();
-  const pin = document.getElementById('login-pin').value.trim();
-  
-  if (!phone || !pin) {
-    showToast('Please fill in all requirements. · براہ کرم تمام معلومات درج کریں۔');
-    return;
-  }
-  
-  if (phone.length !== 11) {
-    showToast('Phone number must be exactly 11 digits. · موبائل نمبر 11 ہندسوں کا ہونا چاہیے۔');
-    return;
-  }
-
-  if (pin.length !== 4) {
-    showToast('PIN must be exactly 4 digits. · پاس ورڈ 4 ہندسوں کا ہونا چاہیے۔');
-    return;
-  }
-
-  const hashedPin = hashPIN(pin);
-  const userKey = 'dukaan_user_' + phone;
-  const userData = localStorage.getItem(userKey);
-  const defaultStats = {
-    today: { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 },
-    week: { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 },
-    month: { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 }
-  };
-  
-  if (userData) {
-    const parsed = JSON.parse(userData);
-    if (parsed.pinHash !== hashedPin) {
-      showToast('Incorrect PIN. · غلط پاس ورڈ');
-      return;
+    function closeModal() {
+      document.getElementById('custom-modal').style.display = 'none';
+      modalConfirmCallback = null;
     }
-    PRODUCTS = parsed.products || [];
-    EXPENSES = parsed.expenses || [];
-    UDHAAR = parsed.udhaar || [];
-    APP_STATS = parsed.appStats || JSON.parse(JSON.stringify(defaultStats));
-    if (APP_STATS.year && !APP_STATS.month) {
-      APP_STATS.month = APP_STATS.year;
-      delete APP_STATS.year;
-    } else if (!APP_STATS.month) {
-      APP_STATS.month = { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 };
+
+    function showToast(msg) {
+      let container = document.getElementById('toast-container');
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.style.cssText = 'position:absolute;top:60px;left:50%;transform:translateX(-50%);z-index:1000;display:flex;flex-direction:column;gap:8px;width:90%;pointer-events:none;align-items:center;';
+        document.querySelector('.phone-frame').appendChild(container);
+      }
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => { toast.remove(); }, 3000);
     }
-    document.getElementById('store-name-display').innerText = parsed.storeName || 'Ali General Store';
-  } else {
-    const newStoreName = 'Store ' + phone.slice(-4);
-    PRODUCTS = [...DEFAULT_PRODUCTS];
-    EXPENSES = [];
-    UDHAAR = [];
-    APP_STATS = JSON.parse(JSON.stringify(defaultStats));
-    document.getElementById('store-name-display').innerText = newStoreName;
-    const newData = { pinHash: hashedPin, storeName: newStoreName, products: PRODUCTS, expenses: EXPENSES, udhaar: UDHAAR, appStats: APP_STATS };
-    localStorage.setItem(userKey, JSON.stringify(newData));
-  }
-  
-  currentUserPhone = phone;
-  goTo('screen-main','tab-inventory');
-  setTimeout(() => feather.replace(), 50);
-}
 
-function toggleSettingsMenu() {
-  document.getElementById('settings-menu').classList.toggle('active');
-}
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: 'Dettol Soap', icon: '🧼', supplier: 'Karachi Wholesale', qty: 120, cost: 25, sell: 35, sold: 87 }
+    ];
 
-document.addEventListener('click', function(e) {
-  const menu = document.getElementById('settings-menu');
-  const btn = document.querySelector('.settings-btn');
-  if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
-    menu.classList.remove('active');
-  }
-});
+    let PRODUCTS = [];
+    let EXPENSES = [];
+    let UDHAAR = [];
+    let APP_STATS = null;
+    let currentUserPhone = null;
+    let currentTab = 'inventory';
+    let currentTime = 'today';
 
-function openPaymentPlans() {
-  toggleSettingsMenu();
-  goTo('screen-plans');
-}
+    function hashPIN(pin) {
+      let hash = 5381;
+      for (let i = 0; i < pin.length; i++) {
+        hash = ((hash << 5) + hash) + pin.charCodeAt(i);
+      }
+      return hash.toString(16);
+    }
 
-function changeStoreName() {
-  const menu = document.getElementById('settings-menu');
-  if (menu && menu.classList.contains('active')) {
-    menu.classList.remove('active');
-  }
+    function saveData() {
+      if (!currentUserPhone) return;
+      const userKey = 'dukaan_user_' + currentUserPhone;
+      const userData = JSON.parse(localStorage.getItem(userKey) || '{}');
+      userData.products = PRODUCTS;
+      userData.expenses = EXPENSES;
+      userData.udhaar = UDHAAR;
+      userData.appStats = APP_STATS;
+      userData.storeName = document.getElementById('store-name-display').innerText;
+      localStorage.setItem(userKey, JSON.stringify(userData));
+    }
 
-  const nameDisplay = document.getElementById('store-name-display');
-  if (nameDisplay.querySelector('input')) return;
+    function doLogin() {
+      const phone = document.getElementById('login-phone').value.trim();
+      const pin = document.getElementById('login-pin').value.trim();
 
-  const currentName = nameDisplay.innerText;
-  const input = document.createElement('input');
-  input.type = 'text';
-  input.value = currentName;
-  input.style.cssText = 'padding: 2px 6px; font-size: 14px; border: 1px solid #a7f3d0; border-radius: 4px; outline: none; background: #fff; color: #111; font-family: inherit; width: 160px; direction: ltr; text-align: left;';
-  
-  input.onblur = function() {
-    const newName = input.value.trim();
-    nameDisplay.innerText = newName !== '' ? newName : currentName;
-    saveData();
-  };
-  
-  input.onkeypress = function(e) {
-    if (e.key === 'Enter') input.blur();
-  };
+      if (!phone || !pin) {
+        showToast('Please fill in all requirements. · براہ کرم تمام معلومات درج کریں۔');
+        return;
+      }
 
-  nameDisplay.innerHTML = '';
-  nameDisplay.appendChild(input);
-  input.focus();
-}
+      if (phone.length !== 11) {
+        showToast('Phone number must be exactly 11 digits. · موبائل نمبر 11 ہندسوں کا ہونا چاہیے۔');
+        return;
+      }
 
-function logout() {
-  document.getElementById('login-phone').value = '';
-  document.getElementById('login-pin').value = '';
-  currentUserPhone = null;
-  PRODUCTS = [];
-  EXPENSES = [];
-  UDHAAR = [];
-  toggleSettingsMenu();
-  goTo('screen-login');
-}
+      if (pin.length !== 4) {
+        showToast('PIN must be exactly 4 digits. · پاس ورڈ 4 ہندسوں کا ہونا چاہیے۔');
+        return;
+      }
 
-function goTo(screenId, tabId) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(screenId).classList.add('active');
-  if (tabId) switchTab(tabId.replace('tab-',''));
-  if (screenId === 'screen-main') renderProducts(PRODUCTS);
-}
+      const hashedPin = hashPIN(pin);
+      const userKey = 'dukaan_user_' + phone;
+      const userData = localStorage.getItem(userKey);
 
-function goBack() { goTo('screen-main', 'tab-' + currentTab); }
+      if (!userData) {
+        showToast('Account not found. Please create one. · اکاؤنٹ موجود نہیں ہے');
+        return;
+      }
 
-function switchTab(tab) {
-  currentTab = tab;
-  document.getElementById('panel-inventory').style.display = tab==='inventory' ? 'block' : 'none';
-  document.getElementById('panel-stats').style.display = tab==='stats' ? 'block' : 'none';
-  document.getElementById('panel-expenses').style.display = tab==='expenses' ? 'block' : 'none';
-  document.getElementById('panel-udhaar').style.display = tab==='udhaar' ? 'block' : 'none';
-  document.getElementById('tab-inventory').classList.toggle('active', tab==='inventory');
-  document.getElementById('tab-stats').classList.toggle('active', tab==='stats');
-  document.getElementById('tab-expenses').classList.toggle('active', tab==='expenses');
-  document.getElementById('tab-udhaar').classList.toggle('active', tab==='udhaar');
-  document.getElementById('fab-btn').style.display = tab==='inventory' ? 'flex' : 'none';
-  document.getElementById('header-title').textContent = tab==='inventory' ? 'Inventory · انوینٹری' : tab==='stats' ? 'Stats · اعداد و شمار' : tab==='expenses' ? 'Expenses · اخراجات' : 'Udhaar · ادھار';
-  if (tab==='stats') renderStats();
-  if (tab==='expenses') renderExpenses();
-  if (tab==='udhaar') renderUdhaar();
-  setTimeout(() => feather.replace(), 50);
-}
+      const parsed = JSON.parse(userData);
+      if (parsed.pinHash !== hashedPin) {
+        showToast('Incorrect PIN. · غلط پاس ورڈ');
+        return;
+      }
 
-function renderProducts(list) {
-  document.getElementById('product-grid').innerHTML = list.map(p => {
-    const rem = p.qty - p.sold;
-    const dot = rem <= 5 ? 'dot-red' : rem <= p.qty*0.25 ? 'dot-yellow' : 'dot-green';
-    const label = rem <= 5 ? '⚠ Low Stock' : rem <= p.qty*0.25 ? 'Stock Low' : 'In Stock';
-    return `<div class="product-card" onclick="openDetail(${p.id})">
+      const defaultStats = {
+        today: { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 },
+        week: { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 },
+        month: { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 }
+      };
+
+      PRODUCTS = parsed.products || [];
+      EXPENSES = parsed.expenses || [];
+      UDHAAR = parsed.udhaar || [];
+      APP_STATS = parsed.appStats || JSON.parse(JSON.stringify(defaultStats));
+      if (APP_STATS.year && !APP_STATS.month) {
+        APP_STATS.month = APP_STATS.year;
+        delete APP_STATS.year;
+      } else if (!APP_STATS.month) {
+        APP_STATS.month = { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 };
+      }
+      document.getElementById('store-name-display').innerText = parsed.storeName || 'Ali General Store';
+
+      currentUserPhone = phone;
+      goTo('screen-main', 'tab-inventory');
+      setTimeout(() => feather.replace(), 50);
+    }
+
+    function doSignup() {
+      const phone = document.getElementById('signup-phone').value.trim();
+      const pin = document.getElementById('signup-pin').value.trim();
+      const confirmPin = document.getElementById('signup-confirm-pin').value.trim();
+
+      if (!phone || !pin || !confirmPin) {
+        showToast('Please fill in all requirements. · براہ کرم تمام معلومات درج کریں۔');
+        return;
+      }
+
+      if (phone.length !== 11) {
+        showToast('Phone number must be exactly 11 digits. · موبائل نمبر 11 ہندسوں کا ہونا چاہیے۔');
+        return;
+      }
+
+      if (pin.length !== 4) {
+        showToast('PIN must be exactly 4 digits. · پاس ورڈ 4 ہندسوں کا ہونا چاہیے۔');
+        return;
+      }
+
+      if (pin !== confirmPin) {
+        showToast('PINs do not match. · پاس ورڈ میل نہیں کھاتے');
+        return;
+      }
+
+      const userKey = 'dukaan_user_' + phone;
+      if (localStorage.getItem(userKey)) {
+        showToast('Account already exists. Please login. · اکاؤنٹ پہلے ہی موجود ہے');
+        return;
+      }
+
+      const hashedPin = hashPIN(pin);
+      const defaultStats = {
+        today: { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 },
+        week: { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 },
+        month: { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 }
+      };
+
+      const newStoreName = 'Store ' + phone.slice(-4);
+      PRODUCTS = [...DEFAULT_PRODUCTS];
+      EXPENSES = [];
+      UDHAAR = [];
+      APP_STATS = JSON.parse(JSON.stringify(defaultStats));
+      document.getElementById('store-name-display').innerText = newStoreName;
+
+      const newData = { pinHash: hashedPin, storeName: newStoreName, products: PRODUCTS, expenses: EXPENSES, udhaar: UDHAAR, appStats: APP_STATS };
+      localStorage.setItem(userKey, JSON.stringify(newData));
+
+      currentUserPhone = phone;
+      goTo('screen-main', 'tab-inventory');
+      setTimeout(() => feather.replace(), 50);
+    }
+
+    function toggleSettingsMenu() {
+      document.getElementById('settings-menu').classList.toggle('active');
+    }
+
+    document.addEventListener('click', function (e) {
+      const menu = document.getElementById('settings-menu');
+      const btn = document.querySelector('.settings-btn');
+      if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.remove('active');
+      }
+    });
+
+    function openPaymentPlans() {
+      toggleSettingsMenu();
+      goTo('screen-plans');
+    }
+
+    function changeStoreName() {
+      const menu = document.getElementById('settings-menu');
+      if (menu && menu.classList.contains('active')) {
+        menu.classList.remove('active');
+      }
+
+      const nameDisplay = document.getElementById('store-name-display');
+      if (nameDisplay.querySelector('input')) return;
+
+      const currentName = nameDisplay.innerText;
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = currentName;
+      input.style.cssText = 'padding: 2px 6px; font-size: 14px; border: 1px solid #a7f3d0; border-radius: 4px; outline: none; background: #fff; color: #111; font-family: inherit; width: 160px; direction: ltr; text-align: left;';
+
+      input.onblur = function () {
+        const newName = input.value.trim();
+        nameDisplay.innerText = newName !== '' ? newName : currentName;
+        saveData();
+      };
+
+      input.onkeypress = function (e) {
+        if (e.key === 'Enter') input.blur();
+      };
+
+      nameDisplay.innerHTML = '';
+      nameDisplay.appendChild(input);
+      input.focus();
+    }
+
+    function logout() {
+      document.getElementById('login-phone').value = '';
+      document.getElementById('login-pin').value = '';
+      currentUserPhone = null;
+      PRODUCTS = [];
+      EXPENSES = [];
+      UDHAAR = [];
+      toggleSettingsMenu();
+      goTo('screen-login');
+    }
+
+    function goTo(screenId, tabId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      if (tabId) switchTab(tabId.replace('tab-', ''));
+      if (screenId === 'screen-main') renderProducts(PRODUCTS);
+    }
+
+    function goBack() { goTo('screen-main', 'tab-' + currentTab); }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('panel-inventory').style.display = tab === 'inventory' ? 'block' : 'none';
+      document.getElementById('panel-stats').style.display = tab === 'stats' ? 'block' : 'none';
+      document.getElementById('panel-expenses').style.display = tab === 'expenses' ? 'block' : 'none';
+      document.getElementById('panel-udhaar').style.display = tab === 'udhaar' ? 'block' : 'none';
+      document.getElementById('tab-inventory').classList.toggle('active', tab === 'inventory');
+      document.getElementById('tab-stats').classList.toggle('active', tab === 'stats');
+      document.getElementById('tab-expenses').classList.toggle('active', tab === 'expenses');
+      document.getElementById('tab-udhaar').classList.toggle('active', tab === 'udhaar');
+      document.getElementById('fab-btn').style.display = tab === 'inventory' ? 'flex' : 'none';
+      document.getElementById('header-title').textContent = tab === 'inventory' ? 'Inventory · انوینٹری' : tab === 'stats' ? 'Stats · اعداد و شمار' : tab === 'expenses' ? 'Expenses · اخراجات' : 'Udhaar · ادھار';
+      if (tab === 'stats') renderStats();
+      if (tab === 'expenses') renderExpenses();
+      if (tab === 'udhaar') renderUdhaar();
+      setTimeout(() => feather.replace(), 50);
+    }
+
+    function renderProducts(list) {
+      document.getElementById('product-grid').innerHTML = list.map(p => {
+        const rem = p.qty - p.sold;
+        const dot = rem <= 5 ? 'dot-red' : rem <= p.qty * 0.25 ? 'dot-yellow' : 'dot-green';
+        const label = rem <= 5 ? '⚠ Low Stock' : rem <= p.qty * 0.25 ? 'Stock Low' : 'In Stock';
+        return `<div class="product-card" onclick="openDetail(${p.id})">
       <div class="picon"><i data-feather="${p.icon || 'package'}"></i></div>
       <div class="pname">${p.name}</div>
       <div class="stock-label"><span class="stock-dot ${dot}"></span>${label}</div>
       <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Rs ${p.sell} · ${rem} left</div>
     </div>`;
-  }).join('');
-  setTimeout(() => feather.replace(), 50);
-}
+      }).join('');
+      setTimeout(() => feather.replace(), 50);
+    }
 
-function filterProducts(q) {
-  renderProducts(PRODUCTS.filter(p => p.name.toLowerCase().includes(q.toLowerCase())));
-}
+    function filterProducts(q) {
+      renderProducts(PRODUCTS.filter(p => p.name.toLowerCase().includes(q.toLowerCase())));
+    }
 
-let currentDetailId = null;
+    let currentDetailId = null;
 
-function openDetail(id) {
-  const p = PRODUCTS.find(x => x.id===id);
-  currentDetailId = id;
-  const rem = p.qty - p.sold;
-  const pct = Math.round((rem/p.qty)*100);
-  const profit = (p.sell - p.cost) * p.sold;
-  const barColor = pct > 25 ? '#22c55e' : pct > 10 ? '#f59e0b' : '#ef4444';
-  document.getElementById('detail-title').textContent = p.name;
-  document.getElementById('detail-body').innerHTML = `
+    function openDetail(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      currentDetailId = id;
+      const rem = p.qty - p.sold;
+      const pct = Math.round((rem / p.qty) * 100);
+      const profit = (p.sell - p.cost) * p.sold;
+      const barColor = pct > 25 ? '#22c55e' : pct > 10 ? '#f59e0b' : '#ef4444';
+      document.getElementById('detail-title').textContent = p.name;
+      document.getElementById('detail-body').innerHTML = `
     <div class="detail-field"><div class="dlabel"><i data-feather="truck"></i> Supplier · گودام</div><div class="dvalue">${p.supplier}</div></div>
     <div class="detail-field"><div class="dlabel"><i data-feather="shopping-cart"></i> Quantity Bought · خریدی تعداد</div><div class="dvalue">${p.qty} units</div></div>
     <div class="detail-field"><div class="dlabel"><i data-feather="dollar-sign"></i> Cost Price · خریدی قیمت</div><div class="dvalue">Rs ${p.cost} per unit</div><div class="durdu">خریدی قیمت</div></div>
@@ -720,65 +1666,193 @@ function openDetail(id) {
     </div>
     <button class="btn-secondary" style="color: var(--danger); border-color: var(--danger); margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="deleteProduct(${p.id})"><i data-feather="trash-2" style="width: 16px; height: 16px;"></i> Delete Product · سامان حذف کریں</button>
   `;
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-detail').classList.add('active');
-  setTimeout(() => feather.replace(), 50);
-}
-
-function openRestockProduct() {
-  if (!currentDetailId) return;
-  const p = PRODUCTS.find(x => x.id === currentDetailId);
-  if (!p) return;
-  
-  showCustomModal({
-    icon: '<i data-feather="plus-circle" style="color:var(--success); width:28px; height:28px;"></i>',
-    iconBg: '#F0FDF4',
-    title: 'Restock Product',
-    desc: `How many new units of <b>${p.name}</b> are you adding?`,
-    confirmText: 'Restock',
-    confirmColor: 'var(--success)',
-    showInput: true,
-    onConfirm: (val) => {
-      const amount = parseInt(val);
-      if (isNaN(amount) || amount <= 0) {
-        showToast('Please enter a valid amount. · صحیح مقدار درج کریں');
-        return;
-      }
-      p.qty += amount;
-      saveData();
-      openDetail(currentDetailId);
-      showToast('Product restocked successfully! · سامان شامل ہو گیا');
-      closeModal();
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-detail').classList.add('active');
+      setTimeout(() => feather.replace(), 50);
     }
-  });
-  feather.replace();
-}
 
-function openLeftoverStock() {
-  if (!currentDetailId) return;
-  const p = PRODUCTS.find(x => x.id === currentDetailId);
-  if (!p) return;
-  
-  showCustomModal({
-    icon: '<i data-feather="box" style="color:var(--primary); width:28px; height:28px;"></i>',
-    iconBg: '#EFF6FF',
-    title: 'Leftover Stock',
-    desc: `How much of <b>${p.name}</b> is currently left in stock?`,
-    confirmText: 'Update',
-    confirmColor: 'var(--primary)',
-    showInput: true,
-    onConfirm: (val) => {
-      const newRem = parseInt(val);
-      if (isNaN(newRem) || newRem < 0) {
-        showToast('Please enter a valid amount. · صحیح مقدار درج کریں');
+    function openRestockProduct() {
+      if (!currentDetailId) return;
+      const p = PRODUCTS.find(x => x.id === currentDetailId);
+      if (!p) return;
+
+      showCustomModal({
+        icon: '<i data-feather="plus-circle" style="color:var(--success); width:28px; height:28px;"></i>',
+        iconBg: '#F0FDF4',
+        title: 'Restock Product',
+        desc: `How many new units of <b>${p.name}</b> are you adding?`,
+        confirmText: 'Restock',
+        confirmColor: 'var(--success)',
+        showInput: true,
+        onConfirm: (val) => {
+          const amount = parseInt(val);
+          if (isNaN(amount) || amount <= 0) {
+            showToast('Please enter a valid amount. · صحیح مقدار درج کریں');
+            return;
+          }
+          p.qty += amount;
+          saveData();
+          openDetail(currentDetailId);
+          showToast('Product restocked successfully! · سامان شامل ہو گیا');
+          closeModal();
+        }
+      });
+      feather.replace();
+    }
+
+    function openLeftoverStock() {
+      if (!currentDetailId) return;
+      const p = PRODUCTS.find(x => x.id === currentDetailId);
+      if (!p) return;
+
+      showCustomModal({
+        icon: '<i data-feather="box" style="color:var(--primary); width:28px; height:28px;"></i>',
+        iconBg: '#EFF6FF',
+        title: 'Leftover Stock',
+        desc: `How much of <b>${p.name}</b> is currently left in stock?`,
+        confirmText: 'Update',
+        confirmColor: 'var(--primary)',
+        showInput: true,
+        onConfirm: (val) => {
+          const newRem = parseInt(val);
+          if (isNaN(newRem) || newRem < 0) {
+            showToast('Please enter a valid amount. · صحیح مقدار درج کریں');
+            return;
+          }
+
+          if (newRem > p.qty) {
+            showToast(`Cannot exceed total bought (${p.qty}). · مقدار خریدی تعداد سے زیادہ نہیں ہو سکتی`);
+            return;
+          }
+
+          const newSold = p.qty - newRem;
+          const soldDiff = newSold - p.sold;
+          p.sold = newSold;
+          if (soldDiff !== 0 && APP_STATS && APP_STATS.today) {
+            APP_STATS.today.sales += soldDiff * p.sell;
+            APP_STATS.today.profit += soldDiff * (p.sell - p.cost);
+            APP_STATS.today.cash += soldDiff * p.sell;
+            APP_STATS.today.items[p.id] = (APP_STATS.today.items[p.id] || 0) + soldDiff;
+          }
+
+          saveData();
+          openDetail(currentDetailId);
+          showToast('Leftover stock updated! · باقی سامان اپ ڈیٹ ہو گیا');
+          closeModal();
+        }
+      });
+      feather.replace();
+    }
+
+    let editSoldFixed = 0;
+
+    function onEditQtyChange() {
+      const qtyEl = document.getElementById('edit-qty');
+      const remEl = document.getElementById('edit-remaining');
+      const q = parseInt(qtyEl.value) || 0;
+      let newRem = q - editSoldFixed;
+      if (newRem < 0) newRem = 0;
+      remEl.value = newRem;
+      clampEditRemaining();
+    }
+
+    function onEditRemChange() {
+      clampEditRemaining();
+    }
+
+    function clampEditRemaining() {
+      const qtyEl = document.getElementById('edit-qty');
+      const remEl = document.getElementById('edit-remaining');
+      const soldEl = document.getElementById('edit-sold-value');
+      const q = parseInt(qtyEl.value) || 0;
+      let r = parseInt(remEl.value) || 0;
+      if (r > q) { r = q; remEl.value = r; }
+      const sold = q - r;
+      editSoldFixed = sold;
+      if (soldEl) soldEl.textContent = sold;
+    }
+
+    function editProduct() {
+      if (!currentDetailId) return;
+      const p = PRODUCTS.find(x => x.id === currentDetailId);
+      if (!p) return;
+      editSoldFixed = p.sold;
+      document.getElementById('edit-name').value = p.name;
+      document.getElementById('edit-supplier').value = p.supplier;
+      document.getElementById('edit-qty').value = p.qty;
+      document.getElementById('edit-cost').value = p.cost;
+      document.getElementById('edit-sell').value = p.sell;
+      document.getElementById('edit-remaining').value = p.qty - p.sold;
+      const soldEl = document.getElementById('edit-sold-value');
+      if (soldEl) soldEl.textContent = p.sold;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-edit-product').classList.add('active');
+    }
+
+    function cancelEdit() {
+      if (currentDetailId) {
+        openDetail(currentDetailId);
+      } else {
+        goBack();
+      }
+    }
+
+    function saveEditProduct() {
+      if (!currentDetailId) return;
+      const p = PRODUCTS.find(x => x.id === currentDetailId);
+      if (!p) return;
+      const name = document.getElementById('edit-name').value.trim();
+      const supplier = document.getElementById('edit-supplier').value.trim();
+      const qty = document.getElementById('edit-qty').value.trim();
+      const cost = document.getElementById('edit-cost').value.trim();
+      const sell = document.getElementById('edit-sell').value.trim();
+      const remaining = document.getElementById('edit-remaining').value.trim();
+      if (!name || !supplier || !qty || !cost || !sell || remaining === '') {
+        showToast('Please fill in all fields. · براہ کرم تمام معلومات درج کریں۔');
         return;
       }
-      
+      const qtyNum = parseInt(qty);
+      const remNum = parseInt(remaining);
+      if (remNum > qtyNum) {
+        showToast(`Remaining cannot exceed quantity (${qtyNum}). · باقی مقدار خریدی تعداد سے زیادہ نہیں ہو سکتی`);
+        return;
+      }
+      p.name = name;
+      p.supplier = supplier;
+      p.qty = qtyNum;
+      p.cost = parseInt(cost);
+      p.sell = parseInt(sell);
+      const newSold = qtyNum - remNum;
+      const soldDiff = newSold - p.sold;
+      p.sold = newSold;
+      if (soldDiff !== 0 && APP_STATS && APP_STATS.today) {
+        APP_STATS.today.sales += soldDiff * p.sell;
+        APP_STATS.today.profit += soldDiff * (p.sell - p.cost);
+        APP_STATS.today.cash += soldDiff * p.sell;
+        APP_STATS.today.items[p.id] = (APP_STATS.today.items[p.id] || 0) + soldDiff;
+      }
+      saveData();
+      showToast('Product updated! · سامان اپ ڈیٹ ہو گیا');
+      openDetail(currentDetailId);
+    }
+
+    function updateStock(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      const inputEl = document.getElementById('edit-rem-' + id);
+      if (!inputEl) return;
+
+      let newRem = parseInt(inputEl.value);
+      if (isNaN(newRem) || newRem < 0) {
+        showToast('Invalid stock amount. · غلط مقدار');
+        return;
+      }
+
       if (newRem > p.qty) {
         showToast(`Cannot exceed total bought (${p.qty}). · مقدار خریدی تعداد سے زیادہ نہیں ہو سکتی`);
+        inputEl.value = p.qty - p.sold;
         return;
       }
-      
+
       const newSold = p.qty - newRem;
       const soldDiff = newSold - p.sold;
       p.sold = newSold;
@@ -788,372 +1862,244 @@ function openLeftoverStock() {
         APP_STATS.today.cash += soldDiff * p.sell;
         APP_STATS.today.items[p.id] = (APP_STATS.today.items[p.id] || 0) + soldDiff;
       }
-      
       saveData();
-      openDetail(currentDetailId);
-      showToast('Leftover stock updated! · باقی سامان اپ ڈیٹ ہو گیا');
-      closeModal();
+      openDetail(id);
+      showToast('Stock updated! · سامان اپ ڈیٹ ہو گیا');
     }
-  });
-  feather.replace();
-}
 
-let editSoldFixed = 0;
+    function deleteProduct(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      showCustomModal({
+        icon: '<i data-feather="trash-2" style="color:var(--danger); width:28px; height:28px;"></i>',
+        iconBg: '#FEF2F2',
+        title: 'Delete Product',
+        desc: `Are you sure you want to delete <b>${p.name}</b>? This cannot be undone.`,
+        confirmText: 'Delete',
+        confirmColor: 'var(--danger)',
+        showInput: false,
+        onConfirm: () => {
+          const idx = PRODUCTS.findIndex(x => x.id === id);
+          if (idx !== -1) {
+            PRODUCTS.splice(idx, 1);
+            showToast('Product deleted successfully. · سامان کامیابی سے حذف ہو گیا۔');
+            goBack();
+            renderProducts(PRODUCTS);
+          }
+          closeModal();
+        }
+      });
+      feather.replace();
+    }
 
-function onEditQtyChange() {
-  const qtyEl = document.getElementById('edit-qty');
-  const remEl = document.getElementById('edit-remaining');
-  const q = parseInt(qtyEl.value) || 0;
-  let newRem = q - editSoldFixed;
-  if (newRem < 0) newRem = 0;
-  remEl.value = newRem;
-  clampEditRemaining();
-}
+    function openAddProduct() {
+      document.getElementById('new-name').value = '';
+      document.getElementById('new-supplier').value = '';
+      document.getElementById('new-qty').value = '';
+      document.getElementById('new-cost').value = '';
+      document.getElementById('new-sell').value = '';
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-add').classList.add('active');
+    }
 
-function onEditRemChange() {
-  clampEditRemaining();
-}
+    function saveProduct() {
+      const name = document.getElementById('new-name').value.trim();
+      const supplier = document.getElementById('new-supplier').value.trim();
+      const qty = document.getElementById('new-qty').value.trim();
+      const cost = document.getElementById('new-cost').value.trim();
+      const sell = document.getElementById('new-sell').value.trim();
 
-function clampEditRemaining() {
-  const qtyEl = document.getElementById('edit-qty');
-  const remEl = document.getElementById('edit-remaining');
-  const soldEl = document.getElementById('edit-sold-value');
-  const q = parseInt(qtyEl.value) || 0;
-  let r = parseInt(remEl.value) || 0;
-  if (r > q) { r = q; remEl.value = r; }
-  const sold = q - r;
-  editSoldFixed = sold;
-  if (soldEl) soldEl.textContent = sold;
-}
-
-function editProduct() {
-  if (!currentDetailId) return;
-  const p = PRODUCTS.find(x => x.id === currentDetailId);
-  if (!p) return;
-  editSoldFixed = p.sold;
-  document.getElementById('edit-name').value = p.name;
-  document.getElementById('edit-supplier').value = p.supplier;
-  document.getElementById('edit-qty').value = p.qty;
-  document.getElementById('edit-cost').value = p.cost;
-  document.getElementById('edit-sell').value = p.sell;
-  document.getElementById('edit-remaining').value = p.qty - p.sold;
-  const soldEl = document.getElementById('edit-sold-value');
-  if (soldEl) soldEl.textContent = p.sold;
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-edit-product').classList.add('active');
-}
-
-function cancelEdit() {
-  if (currentDetailId) {
-    openDetail(currentDetailId);
-  } else {
-    goBack();
-  }
-}
-
-function saveEditProduct() {
-  if (!currentDetailId) return;
-  const p = PRODUCTS.find(x => x.id === currentDetailId);
-  if (!p) return;
-  const name = document.getElementById('edit-name').value.trim();
-  const supplier = document.getElementById('edit-supplier').value.trim();
-  const qty = document.getElementById('edit-qty').value.trim();
-  const cost = document.getElementById('edit-cost').value.trim();
-  const sell = document.getElementById('edit-sell').value.trim();
-  const remaining = document.getElementById('edit-remaining').value.trim();
-  if (!name || !supplier || !qty || !cost || !sell || remaining === '') {
-    showToast('Please fill in all fields. · براہ کرم تمام معلومات درج کریں۔');
-    return;
-  }
-  const qtyNum = parseInt(qty);
-  const remNum = parseInt(remaining);
-  if (remNum > qtyNum) {
-    showToast(`Remaining cannot exceed quantity (${qtyNum}). · باقی مقدار خریدی تعداد سے زیادہ نہیں ہو سکتی`);
-    return;
-  }
-  p.name = name;
-  p.supplier = supplier;
-  p.qty = qtyNum;
-  p.cost = parseInt(cost);
-  p.sell = parseInt(sell);
-  const newSold = qtyNum - remNum;
-  const soldDiff = newSold - p.sold;
-  p.sold = newSold;
-  if (soldDiff !== 0 && APP_STATS && APP_STATS.today) {
-    APP_STATS.today.sales += soldDiff * p.sell;
-    APP_STATS.today.profit += soldDiff * (p.sell - p.cost);
-    APP_STATS.today.cash += soldDiff * p.sell;
-    APP_STATS.today.items[p.id] = (APP_STATS.today.items[p.id] || 0) + soldDiff;
-  }
-  saveData();
-  showToast('Product updated! · سامان اپ ڈیٹ ہو گیا');
-  openDetail(currentDetailId);
-}
-
-function updateStock(id) {
-  const p = PRODUCTS.find(x => x.id === id);
-  const inputEl = document.getElementById('edit-rem-' + id);
-  if (!inputEl) return;
-  
-  let newRem = parseInt(inputEl.value);
-  if (isNaN(newRem) || newRem < 0) {
-    showToast('Invalid stock amount. · غلط مقدار');
-    return;
-  }
-  
-  if (newRem > p.qty) {
-    showToast(`Cannot exceed total bought (${p.qty}). · مقدار خریدی تعداد سے زیادہ نہیں ہو سکتی`);
-    inputEl.value = p.qty - p.sold;
-    return;
-  }
-  
-  const newSold = p.qty - newRem;
-  const soldDiff = newSold - p.sold;
-  p.sold = newSold;
-  if (soldDiff !== 0 && APP_STATS && APP_STATS.today) {
-    APP_STATS.today.sales += soldDiff * p.sell;
-    APP_STATS.today.profit += soldDiff * (p.sell - p.cost);
-    APP_STATS.today.cash += soldDiff * p.sell;
-    APP_STATS.today.items[p.id] = (APP_STATS.today.items[p.id] || 0) + soldDiff;
-  }
-  saveData();
-  openDetail(id);
-  showToast('Stock updated! · سامان اپ ڈیٹ ہو گیا');
-}
-
-function deleteProduct(id) {
-  const p = PRODUCTS.find(x => x.id === id);
-  if (!p) return;
-  showCustomModal({
-    icon: '<i data-feather="trash-2" style="color:var(--danger); width:28px; height:28px;"></i>',
-    iconBg: '#FEF2F2',
-    title: 'Delete Product',
-    desc: `Are you sure you want to delete <b>${p.name}</b>? This cannot be undone.`,
-    confirmText: 'Delete',
-    confirmColor: 'var(--danger)',
-    showInput: false,
-    onConfirm: () => {
-      const idx = PRODUCTS.findIndex(x => x.id === id);
-      if (idx !== -1) {
-        PRODUCTS.splice(idx, 1);
-        showToast('Product deleted successfully. · سامان کامیابی سے حذف ہو گیا۔');
-        goBack();
-        renderProducts(PRODUCTS);
+      if (!name || !supplier || !qty || !cost || !sell) {
+        showToast('Please fill in all requirements. · براہ کرم تمام معلومات درج کریں۔');
+        return;
       }
-      closeModal();
+
+      PRODUCTS.push({
+        id: Date.now(), name, icon: 'package',
+        supplier: supplier,
+        qty: parseInt(qty),
+        cost: parseInt(cost),
+        sell: parseInt(sell),
+        sold: 0
+      });
+      saveData();
+      goBack();
+      renderProducts(PRODUCTS);
     }
-  });
-  feather.replace();
-}
 
-function openAddProduct() {
-  document.getElementById('new-name').value = '';
-  document.getElementById('new-supplier').value = '';
-  document.getElementById('new-qty').value = '';
-  document.getElementById('new-cost').value = '';
-  document.getElementById('new-sell').value = '';
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-add').classList.add('active');
-}
+    function renderExpenses() {
+      let wages = 0, rent = 0, bills = 0, other = 0;
+      let totalPaid = 0, totalUnpaid = 0;
 
-function saveProduct() {
-  const name = document.getElementById('new-name').value.trim();
-  const supplier = document.getElementById('new-supplier').value.trim();
-  const qty = document.getElementById('new-qty').value.trim();
-  const cost = document.getElementById('new-cost').value.trim();
-  const sell = document.getElementById('new-sell').value.trim();
+      const now = new Date();
+      const currentMonth = now.getMonth();
+      const currentYear = now.getFullYear();
 
-  if (!name || !supplier || !qty || !cost || !sell) {
-    showToast('Please fill in all requirements. · براہ کرم تمام معلومات درج کریں۔');
-    return;
-  }
+      EXPENSES.forEach(e => {
+        const expDate = new Date(e.date);
+        const isThisMonth = expDate.getMonth() === currentMonth && expDate.getFullYear() === currentYear;
+        const isPending = e.isPaid === false;
 
-  PRODUCTS.push({
-    id: Date.now(), name, icon: 'package',
-    supplier: supplier,
-    qty: parseInt(qty),
-    cost: parseInt(cost),
-    sell: parseInt(sell),
-    sold: 0
-  });
-  saveData();
-  goBack();
-  renderProducts(PRODUCTS);
-}
+        if (isThisMonth || isPending) {
+          if (e.type === 'wages') wages += e.amount;
+          else if (e.type === 'rent') rent += e.amount;
+          else if (e.type === 'bills') bills += e.amount;
+          else other += e.amount;
 
-function renderExpenses() {
-  let wages = 0, rent = 0, bills = 0, other = 0;
-  let totalPaid = 0, totalUnpaid = 0;
-  
-  const now = new Date();
-  const currentMonth = now.getMonth();
-  const currentYear = now.getFullYear();
+          if (isPending) totalUnpaid += e.amount;
+          else totalPaid += e.amount;
+        }
+      });
 
-  EXPENSES.forEach(e => {
-    const expDate = new Date(e.date);
-    const isThisMonth = expDate.getMonth() === currentMonth && expDate.getFullYear() === currentYear;
-    const isPending = e.isPaid === false;
+      document.getElementById('exp-wages').textContent = 'Rs ' + wages.toLocaleString();
+      document.getElementById('exp-rent').textContent = 'Rs ' + rent.toLocaleString();
+      document.getElementById('exp-bills').textContent = 'Rs ' + bills.toLocaleString();
+      document.getElementById('exp-other').textContent = 'Rs ' + other.toLocaleString();
+      document.getElementById('exp-total').textContent = 'Rs ' + (totalPaid + totalUnpaid).toLocaleString();
+      document.getElementById('exp-breakdown').textContent = `Paid: Rs ${totalPaid.toLocaleString()} | Pending: Rs ${totalUnpaid.toLocaleString()}`;
 
-    if (isThisMonth || isPending) {
-      if (e.type === 'wages') wages += e.amount;
-      else if (e.type === 'rent') rent += e.amount;
-      else if (e.type === 'bills') bills += e.amount;
-      else other += e.amount;
-      
-      if (isPending) totalUnpaid += e.amount;
-      else totalPaid += e.amount;
+      if (document.getElementById('categorized-expenses-list')) {
+        renderCategorizedExpenses();
+      }
+      setTimeout(() => feather.replace(), 50);
     }
-  });
-  
-  document.getElementById('exp-wages').textContent = 'Rs ' + wages.toLocaleString();
-  document.getElementById('exp-rent').textContent = 'Rs ' + rent.toLocaleString();
-  document.getElementById('exp-bills').textContent = 'Rs ' + bills.toLocaleString();
-  document.getElementById('exp-other').textContent = 'Rs ' + other.toLocaleString();
-  document.getElementById('exp-total').textContent = 'Rs ' + (totalPaid + totalUnpaid).toLocaleString();
-  document.getElementById('exp-breakdown').textContent = `Paid: Rs ${totalPaid.toLocaleString()} | Pending: Rs ${totalUnpaid.toLocaleString()}`;
-  
-  if (document.getElementById('categorized-expenses-list')) {
-    renderCategorizedExpenses();
-  }
-  setTimeout(() => feather.replace(), 50);
-}
 
-function markExpensePaid(id) {
-  const exp = EXPENSES.find(x => x.id === id);
-  if (exp) {
-    exp.isPaid = true;
-    exp.date = Date.now();
-    saveData();
-    renderExpenses();
-    showToast('Expense marked as paid! · خرچہ ادا کر دیا گیا');
-  }
-}
-
-function openAddExpense() {
-  document.getElementById('exp-new-amount').value = '';
-  document.getElementById('exp-new-desc').value = '';
-  document.getElementById('exp-new-type').value = 'wages';
-  const statusEl = document.getElementById('exp-new-status');
-  if (statusEl) statusEl.value = 'paid';
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-add-expense').classList.add('active');
-}
-
-function saveExpense() {
-  const type = document.getElementById('exp-new-type').value;
-  const amountStr = document.getElementById('exp-new-amount').value.trim();
-  const desc = document.getElementById('exp-new-desc').value.trim();
-  const statusEl = document.getElementById('exp-new-status');
-  const isPaid = statusEl ? (statusEl.value === 'paid') : true;
-  
-  if (!amountStr) {
-    showToast('Please enter an amount. · براہ کرم رقم درج کریں۔');
-    return;
-  }
-  
-  const amt = parseInt(amountStr);
-  EXPENSES.push({
-    id: Date.now(),
-    type,
-    amount: amt,
-    desc,
-    date: Date.now(),
-    isPaid
-  });
-  
-  if (APP_STATS && APP_STATS.today) {
-    APP_STATS.today.expenses = (APP_STATS.today.expenses || 0) + amt;
-  }
-  
-  saveData();
-  goBack();
-  renderExpenses();
-}
-
-let expenseCatState = {
-  today: { isOpen: true, showAll: false },
-  week: { isOpen: true, showAll: false },
-  month: { isOpen: true, showAll: false }
-};
-
-function toggleExpenseCategory(cat) {
-  expenseCatState[cat].isOpen = !expenseCatState[cat].isOpen;
-  if (!expenseCatState[cat].isOpen) expenseCatState[cat].showAll = false;
-  renderCategorizedExpenses();
-}
-
-function showMoreExpenseCategory(cat) {
-  expenseCatState[cat].showAll = true;
-  renderCategorizedExpenses();
-}
-
-function showLessExpenseCategory(cat) {
-  expenseCatState[cat].showAll = false;
-  renderCategorizedExpenses();
-}
-
-let expenseDailyOffset = 0;
-
-function changeExpenseDay(delta, event) {
-  if (event) event.stopPropagation();
-  expenseDailyOffset += delta;
-  if (expenseDailyOffset < 0) expenseDailyOffset = 0;
-  if (expenseDailyOffset > 6) expenseDailyOffset = 6;
-  expenseCatState['today'].showAll = false;
-  renderCategorizedExpenses();
-}
-
-let dailyTouchStartX = 0;
-function handleDailyTouchStart(e) {
-  dailyTouchStartX = e.changedTouches[0].screenX;
-}
-
-function handleDailyTouchEnd(e) {
-  let touchEndX = e.changedTouches[0].screenX;
-  if (touchEndX < dailyTouchStartX - 50) {
-    changeExpenseDay(-1);
-  }
-  if (touchEndX > dailyTouchStartX + 50) {
-    changeExpenseDay(1);
-  }
-}
-
-function renderCategorizedExpenses() {
-  const container = document.getElementById('categorized-expenses-list');
-  if (!container) return;
-
-  const now = new Date();
-  const realStartOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - expenseDailyOffset);
-  const startOfTargetDay = targetDate.getTime();
-  const endOfTargetDay = startOfTargetDay + 24 * 60 * 60 * 1000;
-
-  const startOfLastWeek = realStartOfToday - 7 * 24 * 60 * 60 * 1000;
-  const startOfLastMonth = realStartOfToday - 30 * 24 * 60 * 60 * 1000;
-
-  let dailyExps = [];
-  let weekExps = [];
-  let monthExps = [];
-
-  const sortedExps = [...EXPENSES].sort((a,b) => b.date - a.date);
-
-  sortedExps.forEach(e => {
-    if (e.date >= startOfTargetDay && e.date < endOfTargetDay) {
-      dailyExps.push(e);
-    } else if (e.date >= startOfLastWeek && e.date < realStartOfToday) {
-      weekExps.push(e);
-    } else if (e.date >= startOfLastMonth && e.date < startOfLastWeek) {
-      monthExps.push(e);
+    function markExpensePaid(id) {
+      const exp = EXPENSES.find(x => x.id === id);
+      if (exp) {
+        exp.isPaid = true;
+        exp.date = Date.now();
+        saveData();
+        renderExpenses();
+        showToast('Expense marked as paid! · خرچہ ادا کر دیا گیا');
+      }
     }
-  });
 
-  const renderItem = (e) => {
-    let icon = e.type === 'wages' ? '👥' : e.type === 'rent' ? '🏠' : e.type === 'bills' ? '🧾' : '📦';
-    let title = e.type.charAt(0).toUpperCase() + e.type.slice(1);
-    if (e.desc) title += ' - ' + e.desc;
-    const dateStr = new Date(e.date).toLocaleDateString();
-    const isUnpaid = e.isPaid === false;
-    return `<div class="rank-card" style="margin-bottom:10px; ${isUnpaid ? 'border-left: 4px solid var(--warning);' : ''}">
+    function openAddExpense() {
+      document.getElementById('exp-new-amount').value = '';
+      document.getElementById('exp-new-desc').value = '';
+      document.getElementById('exp-new-type').value = 'wages';
+      const statusEl = document.getElementById('exp-new-status');
+      if (statusEl) statusEl.value = 'paid';
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-add-expense').classList.add('active');
+    }
+
+    function saveExpense() {
+      const type = document.getElementById('exp-new-type').value;
+      const amountStr = document.getElementById('exp-new-amount').value.trim();
+      const desc = document.getElementById('exp-new-desc').value.trim();
+      const statusEl = document.getElementById('exp-new-status');
+      const isPaid = statusEl ? (statusEl.value === 'paid') : true;
+
+      if (!amountStr) {
+        showToast('Please enter an amount. · براہ کرم رقم درج کریں۔');
+        return;
+      }
+
+      const amt = parseInt(amountStr);
+      EXPENSES.push({
+        id: Date.now(),
+        type,
+        amount: amt,
+        desc,
+        date: Date.now(),
+        isPaid
+      });
+
+      if (APP_STATS && APP_STATS.today) {
+        APP_STATS.today.expenses = (APP_STATS.today.expenses || 0) + amt;
+      }
+
+      saveData();
+      goBack();
+      renderExpenses();
+    }
+
+    let expenseCatState = {
+      today: { isOpen: true, showAll: false },
+      week: { isOpen: true, showAll: false },
+      month: { isOpen: true, showAll: false }
+    };
+
+    function toggleExpenseCategory(cat) {
+      expenseCatState[cat].isOpen = !expenseCatState[cat].isOpen;
+      if (!expenseCatState[cat].isOpen) expenseCatState[cat].showAll = false;
+      renderCategorizedExpenses();
+    }
+
+    function showMoreExpenseCategory(cat) {
+      expenseCatState[cat].showAll = true;
+      renderCategorizedExpenses();
+    }
+
+    function showLessExpenseCategory(cat) {
+      expenseCatState[cat].showAll = false;
+      renderCategorizedExpenses();
+    }
+
+    let expenseDailyOffset = 0;
+
+    function changeExpenseDay(delta, event) {
+      if (event) event.stopPropagation();
+      expenseDailyOffset += delta;
+      if (expenseDailyOffset < 0) expenseDailyOffset = 0;
+      if (expenseDailyOffset > 6) expenseDailyOffset = 6;
+      expenseCatState['today'].showAll = false;
+      renderCategorizedExpenses();
+    }
+
+    let dailyTouchStartX = 0;
+    function handleDailyTouchStart(e) {
+      dailyTouchStartX = e.changedTouches[0].screenX;
+    }
+
+    function handleDailyTouchEnd(e) {
+      let touchEndX = e.changedTouches[0].screenX;
+      if (touchEndX < dailyTouchStartX - 50) {
+        changeExpenseDay(-1);
+      }
+      if (touchEndX > dailyTouchStartX + 50) {
+        changeExpenseDay(1);
+      }
+    }
+
+    function renderCategorizedExpenses() {
+      const container = document.getElementById('categorized-expenses-list');
+      if (!container) return;
+
+      const now = new Date();
+      const realStartOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - expenseDailyOffset);
+      const startOfTargetDay = targetDate.getTime();
+      const endOfTargetDay = startOfTargetDay + 24 * 60 * 60 * 1000;
+
+      const startOfLastWeek = realStartOfToday - 7 * 24 * 60 * 60 * 1000;
+      const startOfLastMonth = realStartOfToday - 30 * 24 * 60 * 60 * 1000;
+
+      let dailyExps = [];
+      let weekExps = [];
+      let monthExps = [];
+
+      const sortedExps = [...EXPENSES].sort((a, b) => b.date - a.date);
+
+      sortedExps.forEach(e => {
+        if (e.date >= startOfTargetDay && e.date < endOfTargetDay) {
+          dailyExps.push(e);
+        } else if (e.date >= startOfLastWeek && e.date < realStartOfToday) {
+          weekExps.push(e);
+        } else if (e.date >= startOfLastMonth && e.date < startOfLastWeek) {
+          monthExps.push(e);
+        }
+      });
+
+      const renderItem = (e) => {
+        let icon = e.type === 'wages' ? '👥' : e.type === 'rent' ? '🏠' : e.type === 'bills' ? '🧾' : '📦';
+        let title = e.type.charAt(0).toUpperCase() + e.type.slice(1);
+        if (e.desc) title += ' - ' + e.desc;
+        const dateStr = new Date(e.date).toLocaleDateString();
+        const isUnpaid = e.isPaid === false;
+        return `<div class="rank-card" style="margin-bottom:10px; ${isUnpaid ? 'border-left: 4px solid var(--warning);' : ''}">
       <div class="rank-icon"><span class="cemoji">${icon}</span></div>
       <div style="flex:1"><div class="rname">${title}</div><div class="rsub">${dateStr}${isUnpaid ? ' · <span style="color:var(--warning);font-weight:500;">Pending</span>' : ''}</div></div>
       <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
@@ -1161,29 +2107,29 @@ function renderCategorizedExpenses() {
         ${isUnpaid ? `<button onclick="markExpensePaid(${e.id})" style="padding:4px 8px; font-size:11px; background:var(--success); color:#fff; border:none; border-radius:4px; cursor:pointer;">Mark Paid</button>` : ''}
       </div>
     </div>`;
-  };
+      };
 
-  const buildSection = (key, title, exps, isDaily = false) => {
-    let html = '';
-    const state = expenseCatState[key];
-    const total = exps.reduce((s, e) => s + e.amount, 0);
-    
-    const touchHandlers = isDaily ? `ontouchstart="handleDailyTouchStart(event)" ontouchend="handleDailyTouchEnd(event)"` : '';
-    
-    html += `<div ${touchHandlers} style="background:#fff; border-radius:16px; margin-bottom:12px; box-shadow:var(--shadow-sm); overflow:hidden; user-select:none;">`;
-    
-    let headerTitleHtml = `<div style="font-size:15px; font-weight:700; color:var(--text-main);">${title}</div>`;
-    
-    if (isDaily) {
-      headerTitleHtml = `
+      const buildSection = (key, title, exps, isDaily = false) => {
+        let html = '';
+        const state = expenseCatState[key];
+        const total = exps.reduce((s, e) => s + e.amount, 0);
+
+        const touchHandlers = isDaily ? `ontouchstart="handleDailyTouchStart(event)" ontouchend="handleDailyTouchEnd(event)"` : '';
+
+        html += `<div ${touchHandlers} style="background:#fff; border-radius:16px; margin-bottom:12px; box-shadow:var(--shadow-sm); overflow:hidden; user-select:none;">`;
+
+        let headerTitleHtml = `<div style="font-size:15px; font-weight:700; color:var(--text-main);">${title}</div>`;
+
+        if (isDaily) {
+          headerTitleHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
-        <button onclick="changeExpenseDay(1, event)" style="border:none;background:var(--bg-main);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-main); font-weight:bold; ${expenseDailyOffset>=6?'opacity:0.3;pointer-events:none;':''}">&lt;</button>
+        <button onclick="changeExpenseDay(1, event)" style="border:none;background:var(--bg-main);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-main); font-weight:bold; ${expenseDailyOffset >= 6 ? 'opacity:0.3;pointer-events:none;' : ''}">&lt;</button>
         <div style="font-size:13px; font-weight:700; color:var(--text-main); text-align: center; line-height: 1.3;">${title}</div>
-        <button onclick="changeExpenseDay(-1, event)" style="border:none;background:var(--bg-main);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-main); font-weight:bold; ${expenseDailyOffset===0?'opacity:0.3;pointer-events:none;':''}">&gt;</button>
+        <button onclick="changeExpenseDay(-1, event)" style="border:none;background:var(--bg-main);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-main); font-weight:bold; ${expenseDailyOffset === 0 ? 'opacity:0.3;pointer-events:none;' : ''}">&gt;</button>
       </div>`;
-    }
+        }
 
-    html += `<div onclick="toggleExpenseCategory('${key}')" style="padding:16px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; background:${state.isOpen ? '#f9fafb' : '#fff'}; transition:background 0.2s;">
+        html += `<div onclick="toggleExpenseCategory('${key}')" style="padding:16px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; background:${state.isOpen ? '#f9fafb' : '#fff'}; transition:background 0.2s;">
       ${headerTitleHtml}
       <div style="display:flex; align-items:center; gap:8px;">
         <span style="font-size:14px; font-weight:700; color:${total > 0 ? 'var(--danger)' : 'var(--text-muted)'};">Rs ${total.toLocaleString()}</span>
@@ -1191,83 +2137,83 @@ function renderCategorizedExpenses() {
       </div>
     </div>`;
 
-    if (state.isOpen) {
-      html += `<div style="padding:0 16px 16px 16px;">`;
-      if (exps.length === 0) {
-        html += `<div style="text-align:center; color:var(--text-muted); font-size:13px; padding:12px 0;">No expenses.</div>`;
-      } else {
-        const displayLimit = state.showAll ? exps.length : 3;
-        for (let i = 0; i < Math.min(exps.length, displayLimit); i++) {
-          html += renderItem(exps[i]);
-        }
-        if (exps.length > 3) {
-          if (!state.showAll) {
-            html += `<button onclick="showMoreExpenseCategory('${key}')" style="width:100%; padding:10px; background:#f3f4f6; color:var(--text-main); border:none; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; margin-top:4px;">See More (${exps.length - 3} left)</button>`;
+        if (state.isOpen) {
+          html += `<div style="padding:0 16px 16px 16px;">`;
+          if (exps.length === 0) {
+            html += `<div style="text-align:center; color:var(--text-muted); font-size:13px; padding:12px 0;">No expenses.</div>`;
           } else {
-            html += `<button onclick="showLessExpenseCategory('${key}')" style="width:100%; padding:10px; background:#f3f4f6; color:var(--text-main); border:none; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; margin-top:4px;">See Less · کم دیکھیں</button>`;
+            const displayLimit = state.showAll ? exps.length : 3;
+            for (let i = 0; i < Math.min(exps.length, displayLimit); i++) {
+              html += renderItem(exps[i]);
+            }
+            if (exps.length > 3) {
+              if (!state.showAll) {
+                html += `<button onclick="showMoreExpenseCategory('${key}')" style="width:100%; padding:10px; background:#f3f4f6; color:var(--text-main); border:none; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; margin-top:4px;">See More (${exps.length - 3} left)</button>`;
+              } else {
+                html += `<button onclick="showLessExpenseCategory('${key}')" style="width:100%; padding:10px; background:#f3f4f6; color:var(--text-main); border:none; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; margin-top:4px;">See Less · کم دیکھیں</button>`;
+              }
+            }
           }
+          html += `</div>`;
         }
+
+        html += `</div>`;
+        return html;
+      };
+
+      const urduDays = ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'];
+
+      const dd = String(targetDate.getDate()).padStart(2, '0');
+      const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+      const yyyy = targetDate.getFullYear();
+      const dateString = `${dd}/${mm}/${yyyy}`;
+
+      let dailyTitle = `Today's (${dateString})<br><span style="font-size:11px;color:var(--text-muted);font-weight:500;">آج کے</span>`;
+      if (expenseDailyOffset === 1) dailyTitle = `Yesterday's (${dateString})<br><span style="font-size:11px;color:var(--text-muted);font-weight:500;">گزشتہ کل کے</span>`;
+      else if (expenseDailyOffset > 1) {
+        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        dailyTitle = `${days[targetDate.getDay()]}'s (${dateString})<br><span style="font-size:11px;color:var(--text-muted);font-weight:500;">${urduDays[targetDate.getDay()]} کے</span>`;
       }
-      html += `</div>`;
+
+      container.innerHTML =
+        buildSection('today', dailyTitle, dailyExps, true) +
+        buildSection('week', "Last Week's · پچھلے ہفتے کے", weekExps) +
+        buildSection('month', "Last Month's · پچھلے مہینے کے", monthExps);
+
+      setTimeout(() => feather.replace(), 50);
     }
-    
-    html += `</div>`;
-    return html;
-  };
 
-  const urduDays = ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'];
-  
-  const dd = String(targetDate.getDate()).padStart(2, '0');
-  const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
-  const yyyy = targetDate.getFullYear();
-  const dateString = `${dd}/${mm}/${yyyy}`;
+    function openRecentExpenses() {
+      expenseDailyOffset = 0;
+      expenseCatState['today'].showAll = false;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-recent-expenses').classList.add('active');
+      renderCategorizedExpenses();
+    }
 
-  let dailyTitle = `Today's (${dateString})<br><span style="font-size:11px;color:var(--text-muted);font-weight:500;">آج کے</span>`;
-  if (expenseDailyOffset === 1) dailyTitle = `Yesterday's (${dateString})<br><span style="font-size:11px;color:var(--text-muted);font-weight:500;">گزشتہ کل کے</span>`;
-  else if (expenseDailyOffset > 1) {
-    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    dailyTitle = `${days[targetDate.getDay()]}'s (${dateString})<br><span style="font-size:11px;color:var(--text-muted);font-weight:500;">${urduDays[targetDate.getDay()]} کے</span>`;
-  }
+    function generateUdhaarCardHTML(u, prefix) {
+      if (u.paidAmount === undefined) u.paidAmount = u.isPaid ? u.amount : 0;
 
-  container.innerHTML = 
-    buildSection('today', dailyTitle, dailyExps, true) +
-    buildSection('week', "Last Week's · پچھلے ہفتے کے", weekExps) +
-    buildSection('month', "Last Month's · پچھلے مہینے کے", monthExps);
+      const title = u.name ? `Udhaar - ${u.name}` : 'Udhaar';
+      const dateStr = new Date(u.date).toLocaleDateString();
+      const remaining = u.amount - u.paidAmount;
+      const isUnpaid = remaining > 0;
+      const isPartiallyPaid = u.paidAmount > 0 && remaining > 0;
 
-  setTimeout(() => feather.replace(), 50);
-}
+      let statusHtml = '';
+      let borderCol = '';
+      if (!isUnpaid) {
+        statusHtml = ` · <span style="color:#22c55e;font-weight:500;">Fully Paid (Total: Rs ${u.amount.toLocaleString()})</span>`;
+        borderCol = '#22c55e';
+      } else if (isPartiallyPaid) {
+        statusHtml = ` · <span style="color:#f59e0b;font-weight:500;">Partially Paid (Total: Rs ${u.amount.toLocaleString()})</span>`;
+        borderCol = '#f59e0b';
+      } else {
+        statusHtml = ` · <span style="color:#ef4444;font-weight:500;">Unpaid (Total: Rs ${u.amount.toLocaleString()})</span>`;
+        borderCol = '#ef4444';
+      }
 
-function openRecentExpenses() {
-  expenseDailyOffset = 0;
-  expenseCatState['today'].showAll = false;
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-recent-expenses').classList.add('active');
-  renderCategorizedExpenses();
-}
-
-function generateUdhaarCardHTML(u, prefix) {
-  if (u.paidAmount === undefined) u.paidAmount = u.isPaid ? u.amount : 0;
-  
-  const title = u.name ? `Udhaar - ${u.name}` : 'Udhaar';
-  const dateStr = new Date(u.date).toLocaleDateString();
-  const remaining = u.amount - u.paidAmount;
-  const isUnpaid = remaining > 0;
-  const isPartiallyPaid = u.paidAmount > 0 && remaining > 0;
-  
-  let statusHtml = '';
-  let borderCol = '';
-  if (!isUnpaid) {
-    statusHtml = ` · <span style="color:#22c55e;font-weight:500;">Fully Paid (Total: Rs ${u.amount.toLocaleString()})</span>`;
-    borderCol = '#22c55e';
-  } else if (isPartiallyPaid) {
-    statusHtml = ` · <span style="color:#f59e0b;font-weight:500;">Partially Paid (Total: Rs ${u.amount.toLocaleString()})</span>`;
-    borderCol = '#f59e0b';
-  } else {
-    statusHtml = ` · <span style="color:#ef4444;font-weight:500;">Unpaid (Total: Rs ${u.amount.toLocaleString()})</span>`;
-    borderCol = '#ef4444';
-  }
-
-  return `<div class="rank-card" style="position: relative; border-left: 4px solid ${borderCol}; flex-direction: column; align-items: stretch; gap: 8px;">
+      return `<div class="rank-card" style="position: relative; border-left: 4px solid ${borderCol}; flex-direction: column; align-items: stretch; gap: 8px;">
     <div style="display:flex; align-items:center; gap:12px;">
       <div class="rank-icon"><span class="cemoji">${!isUnpaid ? '✅' : '⏳'}</span></div>
       <div style="flex:1"><div class="rname">${title}</div><div class="rsub">${dateStr}${statusHtml}</div></div>
@@ -1298,412 +2244,412 @@ function generateUdhaarCardHTML(u, prefix) {
       </div>
     </div>
   </div>`;
-}
+    }
 
-let showingUdhaarHistory = false;
-let filterPersonName = null;
+    let showingUdhaarHistory = false;
+    let filterPersonName = null;
 
-function showDeleteConfirm(id, prefix) {
-  document.getElementById(`udh-del-confirm-${prefix}-${id}`).style.display = 'block';
-  const actions = document.getElementById(`udh-actions-${prefix}-${id}`);
-  if(actions) actions.style.display = 'none';
-  const partial = document.getElementById(`udh-partial-div-${prefix}-${id}`);
-  if(partial) partial.style.display = 'none';
-}
+    function showDeleteConfirm(id, prefix) {
+      document.getElementById(`udh-del-confirm-${prefix}-${id}`).style.display = 'block';
+      const actions = document.getElementById(`udh-actions-${prefix}-${id}`);
+      if (actions) actions.style.display = 'none';
+      const partial = document.getElementById(`udh-partial-div-${prefix}-${id}`);
+      if (partial) partial.style.display = 'none';
+    }
 
-function hideDeleteConfirm(id, prefix) {
-  document.getElementById(`udh-del-confirm-${prefix}-${id}`).style.display = 'none';
-  const actions = document.getElementById(`udh-actions-${prefix}-${id}`);
-  if(actions) actions.style.display = 'flex';
-}
+    function hideDeleteConfirm(id, prefix) {
+      document.getElementById(`udh-del-confirm-${prefix}-${id}`).style.display = 'none';
+      const actions = document.getElementById(`udh-actions-${prefix}-${id}`);
+      if (actions) actions.style.display = 'flex';
+    }
 
-function confirmDeleteUdhaar(id) {
-  const index = UDHAAR.findIndex(u => u.id === id);
-  if (index !== -1) {
-    UDHAAR.splice(index, 1);
-    saveData();
-    renderUdhaar();
-    if (document.getElementById('screen-recent-udhaar').classList.contains('active')) {
+    function confirmDeleteUdhaar(id) {
+      const index = UDHAAR.findIndex(u => u.id === id);
+      if (index !== -1) {
+        UDHAAR.splice(index, 1);
+        saveData();
+        renderUdhaar();
+        if (document.getElementById('screen-recent-udhaar').classList.contains('active')) {
+          renderRecentUdhaarScreen();
+        }
+      }
+    }
+
+    let showingOldestFull = false;
+    let showingMostFull = false;
+
+    function toggleOldestUdhaarCard() {
+      showingOldestFull = !showingOldestFull;
+      const el = document.getElementById('udh-oldest-full');
+      if (el) el.style.display = showingOldestFull ? 'block' : 'none';
+    }
+
+    function toggleMostUdhaarCard() {
+      showingMostFull = !showingMostFull;
+      const el = document.getElementById('udh-most-full');
+      if (el) el.style.display = showingMostFull ? 'block' : 'none';
+    }
+
+    function openPersonUdhaar(name) {
+      filterPersonName = name;
+      showingUdhaarHistory = false;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-recent-udhaar').classList.add('active');
       renderRecentUdhaarScreen();
     }
-  }
-}
 
-let showingOldestFull = false;
-let showingMostFull = false;
-
-function toggleOldestUdhaarCard() {
-  showingOldestFull = !showingOldestFull;
-  const el = document.getElementById('udh-oldest-full');
-  if(el) el.style.display = showingOldestFull ? 'block' : 'none';
-}
-
-function toggleMostUdhaarCard() {
-  showingMostFull = !showingMostFull;
-  const el = document.getElementById('udh-most-full');
-  if(el) el.style.display = showingMostFull ? 'block' : 'none';
-}
-
-function openPersonUdhaar(name) {
-  filterPersonName = name;
-  showingUdhaarHistory = false;
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-recent-udhaar').classList.add('active');
-  renderRecentUdhaarScreen();
-}
-
-function openRecentUdhaar() {
-  filterPersonName = null;
-  showingUdhaarHistory = false;
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-recent-udhaar').classList.add('active');
-  renderRecentUdhaarScreen();
-}
-
-function toggleUdhaarHistory() {
-  showingUdhaarHistory = !showingUdhaarHistory;
-  renderRecentUdhaarScreen();
-}
-
-function renderRecentUdhaarScreen() {
-  const btn = document.getElementById('toggle-udhaar-history-btn');
-  const title = document.getElementById('recent-udhaar-title');
-  if (showingUdhaarHistory) {
-    btn.textContent = 'Back to Unpaid · واپس';
-    title.textContent = 'Fully Paid History · ادا شدہ ہسٹری';
-  } else {
-    btn.textContent = 'Paid History · ادا شدہ ہسٹری';
-    title.textContent = 'Recent Udhaar · حالیہ ادھار';
-  }
-
-  const list = document.getElementById('recent-udhaar-list');
-  let filtered = UDHAAR.filter(u => {
-    let remaining = u.amount - (u.paidAmount || 0);
-    let isUnpaid = remaining > 0;
-    let matchHistory = showingUdhaarHistory ? !isUnpaid : isUnpaid;
-    let matchName = filterPersonName ? (u.name === filterPersonName) : true;
-    return matchHistory && matchName;
-  });
-
-  if (filtered.length === 0) {
-    list.innerHTML = `<div style="text-align:center;color:#6b7280;margin-top:20px;font-size:13px;">No ${showingUdhaarHistory ? 'history' : 'unpaid udhaar'} found.</div>`;
-  } else {
-    filtered.sort((a, b) => b.date - a.date);
-    list.innerHTML = filtered.map(u => generateUdhaarCardHTML(u, 'recent')).join('');
-  }
-  setTimeout(() => feather.replace(), 50);
-}
-
-function renderUdhaar() {
-  let totalPaid = 0, totalUnpaid = 0;
-  let activeUdhaars = [];
-  
-  UDHAAR.forEach(u => {
-    if (u.paidAmount === undefined) u.paidAmount = u.isPaid ? u.amount : 0;
-    const remaining = u.amount - u.paidAmount;
-    if (remaining > 0) {
-      totalPaid += u.paidAmount;
-      totalUnpaid += remaining;
-      activeUdhaars.push({ ...u, remaining });
-    }
-  });
-  
-  document.getElementById('udh-total').textContent = 'Rs ' + totalUnpaid.toLocaleString();
-  document.getElementById('udh-breakdown').textContent = `Total: Rs ${(totalPaid + totalUnpaid).toLocaleString()} | Paid: Rs ${totalPaid.toLocaleString()}`;
-  
-  const highlightsContainer = document.getElementById('udh-highlights-container');
-  if (activeUdhaars.length > 0) {
-    highlightsContainer.style.display = 'block';
-    
-    let oldest = activeUdhaars.reduce((prev, curr) => prev.date < curr.date ? prev : curr);
-    document.getElementById('udh-oldest-val').textContent = oldest.name || 'Unknown';
-    document.getElementById('udh-oldest-sub').textContent = `Rs ${oldest.remaining.toLocaleString()} (${new Date(oldest.date).toLocaleDateString()})`;
-    document.getElementById('udh-oldest-full').innerHTML = generateUdhaarCardHTML(oldest, 'oldest');
-    document.getElementById('udh-oldest-full').style.display = showingOldestFull ? 'block' : 'none';
-    
-    let grouped = {};
-    activeUdhaars.forEach(u => {
-      let nm = u.name ? u.name.trim() : '';
-      if (nm) {
-        if (!grouped[nm]) grouped[nm] = 0;
-        grouped[nm] += u.remaining;
-      }
-    });
-    
-    let highestName = null;
-    let highestAmount = 0;
-    for (const [name, amount] of Object.entries(grouped)) {
-      if (amount > highestAmount) {
-        highestAmount = amount;
-        highestName = name;
-      }
-    }
-    
-    if (highestName) {
-      document.getElementById('udh-most-val').textContent = highestName;
-      document.getElementById('udh-most-sub').textContent = `Total Rs ${highestAmount.toLocaleString()}`;
-      
-      let highestCards = activeUdhaars.filter(u => (u.name || '').trim() === highestName)
-                                      .sort((a,b) => b.date - a.date)
-                                      .map(u => generateUdhaarCardHTML(u, 'highest'))
-                                      .join('');
-      document.getElementById('udh-most-full').innerHTML = highestCards;
-      document.getElementById('udh-most-stat').style.display = 'block';
-      document.getElementById('udh-most-full').style.display = showingMostFull ? 'block' : 'none';
-    } else {
-      document.getElementById('udh-most-stat').style.display = 'none';
-      document.getElementById('udh-most-full').style.display = 'none';
-    }
-  } else {
-    highlightsContainer.style.display = 'none';
-  }
-  
-  const list = document.getElementById('udhaar-list');
-  
-  const now = Date.now();
-  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-  
-  let recentUnpaid = UDHAAR.filter(u => {
-    let remaining = u.amount - (u.paidAmount || 0);
-    return remaining > 0 && (now - u.date) <= sevenDaysMs;
-  });
-  
-  recentUnpaid = [...recentUnpaid].reverse().slice(0, 1);
-
-  if (recentUnpaid.length === 0) {
-    list.innerHTML = '<div style="text-align:center;color:#6b7280;margin-top:20px;font-size:13px;">None</div>';
-  } else {
-    list.innerHTML = recentUnpaid.map(u => generateUdhaarCardHTML(u, 'main')).join('');
-  }
-  setTimeout(() => feather.replace(), 50);
-}
-
-function showPartialInput(id, prefix) {
-  const actions = document.getElementById('udh-actions-' + prefix + '-' + id);
-  const partialDiv = document.getElementById('udh-partial-div-' + prefix + '-' + id);
-  if (actions && partialDiv) {
-    actions.style.display = 'none';
-    partialDiv.style.display = 'flex';
-  }
-}
-
-function hidePartialInput(id, prefix) {
-  const actions = document.getElementById('udh-actions-' + prefix + '-' + id);
-  const partialDiv = document.getElementById('udh-partial-div-' + prefix + '-' + id);
-  if (actions && partialDiv) {
-    actions.style.display = 'flex';
-    partialDiv.style.display = 'none';
-  }
-}
-
-function payPartialUdhaar(id, prefix) {
-  const udh = UDHAAR.find(x => x.id === id);
-  if (!udh) return;
-  const inputEl = document.getElementById('pay-udh-' + prefix + '-' + id);
-  if (!inputEl) return;
-  
-  let val = parseInt(inputEl.value);
-  if (isNaN(val) || val <= 0) {
-    showToast('Enter a valid amount. · صحیح رقم درج کریں');
-    return;
-  }
-  
-  if (udh.paidAmount === undefined) udh.paidAmount = udh.isPaid ? udh.amount : 0;
-  
-  let remaining = udh.amount - udh.paidAmount;
-  if (val > remaining) {
-    showToast('Amount exceeds remaining udhaar. · رقم باقی ادھار سے زیادہ ہے');
-    return;
-  }
-  
-  udh.paidAmount += val;
-  if (udh.paidAmount >= udh.amount) udh.isPaid = true;
-  if (APP_STATS && APP_STATS.today) {
-    APP_STATS.today.udhaarPaid = (APP_STATS.today.udhaarPaid || 0) + val;
-  }
-  
-  saveData();
-  renderUdhaar();
-  if (document.getElementById('screen-recent-udhaar').classList.contains('active')) {
-    renderRecentUdhaarScreen();
-  }
-  showToast('Payment received! · رقم وصول ہو گئی');
-}
-
-function markUdhaarPaid(id) {
-  const udh = UDHAAR.find(x => x.id === id);
-  if (udh) {
-    const remaining = udh.amount - (udh.paidAmount || 0);
-    udh.isPaid = true;
-    udh.paidAmount = udh.amount;
-    if (APP_STATS && APP_STATS.today) {
-      APP_STATS.today.udhaarPaid = (APP_STATS.today.udhaarPaid || 0) + remaining;
-    }
-    saveData();
-    renderUdhaar();
-    if (document.getElementById('screen-recent-udhaar').classList.contains('active')) {
+    function openRecentUdhaar() {
+      filterPersonName = null;
+      showingUdhaarHistory = false;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-recent-udhaar').classList.add('active');
       renderRecentUdhaarScreen();
     }
-    showToast('Udhaar marked as fully paid! · ادھار مکمل ادا کر دیا گیا');
-  }
-}
 
-function openAddUdhaar() {
-  document.getElementById('udh-new-amount').value = '';
-  document.getElementById('udh-new-name').value = '';
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-add-udhaar').classList.add('active');
-}
+    function toggleUdhaarHistory() {
+      showingUdhaarHistory = !showingUdhaarHistory;
+      renderRecentUdhaarScreen();
+    }
 
-function saveUdhaar() {
-  const amountStr = document.getElementById('udh-new-amount').value.trim();
-  const name = document.getElementById('udh-new-name').value.trim();
-  
-  if (!amountStr) {
-    showToast('Please enter an amount. · براہ کرم رقم درج کریں۔');
-    return;
-  }
-  
-  const amt = parseInt(amountStr);
-  UDHAAR.push({
-    id: Date.now(),
-    amount: amt,
-    paidAmount: 0,
-    name: name,
-    date: Date.now(),
-    isPaid: false
-  });
-  
-  if (APP_STATS && APP_STATS.today) {
-    APP_STATS.today.udhaarGiven = (APP_STATS.today.udhaarGiven || 0) + amt;
-  }
-  
-  saveData();
-  goBack();
-  renderUdhaar();
-}
-
-function setTime(btn, period) {
-  currentTime = period;
-  document.querySelectorAll('.time-tab').forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
-  renderStats();
-}
-
-function transferStats(from, to) {
-  showCustomModal({
-    icon: '<i data-feather="calendar" style="color:#3b82f6; width:28px; height:28px;"></i>',
-    iconBg: '#EFF6FF',
-    title: `End ${from.charAt(0).toUpperCase() + from.slice(1)}`,
-    desc: `Are you sure you want to end the ${from}? This will transfer stats to ${to}.`,
-    confirmText: 'Transfer',
-    confirmColor: '#3b82f6',
-    showInput: false,
-    onConfirm: () => {
-      const f = APP_STATS[from];
-      const t = APP_STATS[to];
-      t.sales += f.sales;
-      t.profit += f.profit;
-      t.cash += f.cash;
-      t.udhaarGiven = (t.udhaarGiven || 0) + (f.udhaarGiven || 0);
-      t.udhaarPaid = (t.udhaarPaid || 0) + (f.udhaarPaid || 0);
-      t.expenses = (t.expenses || 0) + (f.expenses || 0);
-      for (let id in f.items) {
-        t.items[id] = (t.items[id] || 0) + f.items[id];
+    function renderRecentUdhaarScreen() {
+      const btn = document.getElementById('toggle-udhaar-history-btn');
+      const title = document.getElementById('recent-udhaar-title');
+      if (showingUdhaarHistory) {
+        btn.textContent = 'Back to Unpaid · واپس';
+        title.textContent = 'Fully Paid History · ادا شدہ ہسٹری';
+      } else {
+        btn.textContent = 'Paid History · ادا شدہ ہسٹری';
+        title.textContent = 'Recent Udhaar · حالیہ ادھار';
       }
-      APP_STATS[from] = { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 };
-      saveData();
-      renderStats();
-      showToast(`${from} ended successfully!`);
-      closeModal();
-    }
-  });
-  feather.replace();
-}
 
-function resetMonthStats() {
-  showCustomModal({
-    icon: '<i data-feather="calendar" style="color:var(--primary); width:28px; height:28px;"></i>',
-    iconBg: '#f0fdf4',
-    title: 'End Month',
-    desc: `Are you sure you want to end the month? This will clear current month stats to start fresh.`,
-    confirmText: 'End Month',
-    confirmColor: 'var(--primary)',
-    showInput: false,
-    onConfirm: () => {
-      APP_STATS.month = { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 };
-      saveData();
-      renderStats();
-      showToast(`Month ended successfully!`);
-      closeModal();
-    }
-  });
-  feather.replace();
-}
+      const list = document.getElementById('recent-udhaar-list');
+      let filtered = UDHAAR.filter(u => {
+        let remaining = u.amount - (u.paidAmount || 0);
+        let isUnpaid = remaining > 0;
+        let matchHistory = showingUdhaarHistory ? !isUnpaid : isUnpaid;
+        let matchName = filterPersonName ? (u.name === filterPersonName) : true;
+        return matchHistory && matchName;
+      });
 
-function renderStats() {
-  if (!APP_STATS) return;
-  const stats = APP_STATS[currentTime];
-  
-  let totalSales = 0;
-  let grossProfit = 0;
-  for (let id in stats.items) {
-    let p = PRODUCTS.find(x => x.id === parseInt(id));
-    if (p) {
-      let soldUnits = stats.items[id];
-      totalSales += p.sell * soldUnits;
-      grossProfit += (p.sell - p.cost) * soldUnits;
+      if (filtered.length === 0) {
+        list.innerHTML = `<div style="text-align:center;color:#6b7280;margin-top:20px;font-size:13px;">No ${showingUdhaarHistory ? 'history' : 'unpaid udhaar'} found.</div>`;
+      } else {
+        filtered.sort((a, b) => b.date - a.date);
+        list.innerHTML = filtered.map(u => generateUdhaarCardHTML(u, 'recent')).join('');
+      }
+      setTimeout(() => feather.replace(), 50);
     }
-  }
-  
-  let todaysUdhaar = stats.udhaarGiven || 0;
-  let udhaarPaid = stats.udhaarPaid || 0;
-  let expenses = stats.expenses || 0;
-  
-  let totalUdhar = 0;
-  UDHAAR.forEach(u => {
-    let paid = u.paidAmount || (u.isPaid ? u.amount : 0);
-    totalUdhar += (u.amount - paid);
-  });
-  
-  let cashReceived = totalSales - todaysUdhaar + udhaarPaid;
-  let netProfit = cashReceived - expenses;
-  
-  let itemsArray = [];
-  for (let id in stats.items) {
-    itemsArray.push({ id: parseInt(id), sold: stats.items[id] });
-  }
-  
-  let chartHtml = '';
-  if (itemsArray.length > 0) {
-    itemsArray.sort((a, b) => b.sold - a.sold);
-    let maxSold = itemsArray[0].sold || 1;
-    
-    let topItems = itemsArray.slice(0, 6);
-    
-    let barsHtml = '';
-    let labelsHtml = '';
-    
-    topItems.forEach(item => {
-      let p = PRODUCTS.find(x => x.id === item.id);
-      if (!p || item.sold <= 0) return;
-      let pct = (item.sold / maxSold) * 100;
-      let barColor = pct > 75 ? 'var(--success)' : pct > 40 ? '#3b82f6' : 'var(--warning)';
-      
-      barsHtml += `
+
+    function renderUdhaar() {
+      let totalPaid = 0, totalUnpaid = 0;
+      let activeUdhaars = [];
+
+      UDHAAR.forEach(u => {
+        if (u.paidAmount === undefined) u.paidAmount = u.isPaid ? u.amount : 0;
+        const remaining = u.amount - u.paidAmount;
+        if (remaining > 0) {
+          totalPaid += u.paidAmount;
+          totalUnpaid += remaining;
+          activeUdhaars.push({ ...u, remaining });
+        }
+      });
+
+      document.getElementById('udh-total').textContent = 'Rs ' + totalUnpaid.toLocaleString();
+      document.getElementById('udh-breakdown').textContent = `Total: Rs ${(totalPaid + totalUnpaid).toLocaleString()} | Paid: Rs ${totalPaid.toLocaleString()}`;
+
+      const highlightsContainer = document.getElementById('udh-highlights-container');
+      if (activeUdhaars.length > 0) {
+        highlightsContainer.style.display = 'block';
+
+        let oldest = activeUdhaars.reduce((prev, curr) => prev.date < curr.date ? prev : curr);
+        document.getElementById('udh-oldest-val').textContent = oldest.name || 'Unknown';
+        document.getElementById('udh-oldest-sub').textContent = `Rs ${oldest.remaining.toLocaleString()} (${new Date(oldest.date).toLocaleDateString()})`;
+        document.getElementById('udh-oldest-full').innerHTML = generateUdhaarCardHTML(oldest, 'oldest');
+        document.getElementById('udh-oldest-full').style.display = showingOldestFull ? 'block' : 'none';
+
+        let grouped = {};
+        activeUdhaars.forEach(u => {
+          let nm = u.name ? u.name.trim() : '';
+          if (nm) {
+            if (!grouped[nm]) grouped[nm] = 0;
+            grouped[nm] += u.remaining;
+          }
+        });
+
+        let highestName = null;
+        let highestAmount = 0;
+        for (const [name, amount] of Object.entries(grouped)) {
+          if (amount > highestAmount) {
+            highestAmount = amount;
+            highestName = name;
+          }
+        }
+
+        if (highestName) {
+          document.getElementById('udh-most-val').textContent = highestName;
+          document.getElementById('udh-most-sub').textContent = `Total Rs ${highestAmount.toLocaleString()}`;
+
+          let highestCards = activeUdhaars.filter(u => (u.name || '').trim() === highestName)
+            .sort((a, b) => b.date - a.date)
+            .map(u => generateUdhaarCardHTML(u, 'highest'))
+            .join('');
+          document.getElementById('udh-most-full').innerHTML = highestCards;
+          document.getElementById('udh-most-stat').style.display = 'block';
+          document.getElementById('udh-most-full').style.display = showingMostFull ? 'block' : 'none';
+        } else {
+          document.getElementById('udh-most-stat').style.display = 'none';
+          document.getElementById('udh-most-full').style.display = 'none';
+        }
+      } else {
+        highlightsContainer.style.display = 'none';
+      }
+
+      const list = document.getElementById('udhaar-list');
+
+      const now = Date.now();
+      const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+
+      let recentUnpaid = UDHAAR.filter(u => {
+        let remaining = u.amount - (u.paidAmount || 0);
+        return remaining > 0 && (now - u.date) <= sevenDaysMs;
+      });
+
+      recentUnpaid = [...recentUnpaid].reverse().slice(0, 1);
+
+      if (recentUnpaid.length === 0) {
+        list.innerHTML = '<div style="text-align:center;color:#6b7280;margin-top:20px;font-size:13px;">None</div>';
+      } else {
+        list.innerHTML = recentUnpaid.map(u => generateUdhaarCardHTML(u, 'main')).join('');
+      }
+      setTimeout(() => feather.replace(), 50);
+    }
+
+    function showPartialInput(id, prefix) {
+      const actions = document.getElementById('udh-actions-' + prefix + '-' + id);
+      const partialDiv = document.getElementById('udh-partial-div-' + prefix + '-' + id);
+      if (actions && partialDiv) {
+        actions.style.display = 'none';
+        partialDiv.style.display = 'flex';
+      }
+    }
+
+    function hidePartialInput(id, prefix) {
+      const actions = document.getElementById('udh-actions-' + prefix + '-' + id);
+      const partialDiv = document.getElementById('udh-partial-div-' + prefix + '-' + id);
+      if (actions && partialDiv) {
+        actions.style.display = 'flex';
+        partialDiv.style.display = 'none';
+      }
+    }
+
+    function payPartialUdhaar(id, prefix) {
+      const udh = UDHAAR.find(x => x.id === id);
+      if (!udh) return;
+      const inputEl = document.getElementById('pay-udh-' + prefix + '-' + id);
+      if (!inputEl) return;
+
+      let val = parseInt(inputEl.value);
+      if (isNaN(val) || val <= 0) {
+        showToast('Enter a valid amount. · صحیح رقم درج کریں');
+        return;
+      }
+
+      if (udh.paidAmount === undefined) udh.paidAmount = udh.isPaid ? udh.amount : 0;
+
+      let remaining = udh.amount - udh.paidAmount;
+      if (val > remaining) {
+        showToast('Amount exceeds remaining udhaar. · رقم باقی ادھار سے زیادہ ہے');
+        return;
+      }
+
+      udh.paidAmount += val;
+      if (udh.paidAmount >= udh.amount) udh.isPaid = true;
+      if (APP_STATS && APP_STATS.today) {
+        APP_STATS.today.udhaarPaid = (APP_STATS.today.udhaarPaid || 0) + val;
+      }
+
+      saveData();
+      renderUdhaar();
+      if (document.getElementById('screen-recent-udhaar').classList.contains('active')) {
+        renderRecentUdhaarScreen();
+      }
+      showToast('Payment received! · رقم وصول ہو گئی');
+    }
+
+    function markUdhaarPaid(id) {
+      const udh = UDHAAR.find(x => x.id === id);
+      if (udh) {
+        const remaining = udh.amount - (udh.paidAmount || 0);
+        udh.isPaid = true;
+        udh.paidAmount = udh.amount;
+        if (APP_STATS && APP_STATS.today) {
+          APP_STATS.today.udhaarPaid = (APP_STATS.today.udhaarPaid || 0) + remaining;
+        }
+        saveData();
+        renderUdhaar();
+        if (document.getElementById('screen-recent-udhaar').classList.contains('active')) {
+          renderRecentUdhaarScreen();
+        }
+        showToast('Udhaar marked as fully paid! · ادھار مکمل ادا کر دیا گیا');
+      }
+    }
+
+    function openAddUdhaar() {
+      document.getElementById('udh-new-amount').value = '';
+      document.getElementById('udh-new-name').value = '';
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-add-udhaar').classList.add('active');
+    }
+
+    function saveUdhaar() {
+      const amountStr = document.getElementById('udh-new-amount').value.trim();
+      const name = document.getElementById('udh-new-name').value.trim();
+
+      if (!amountStr) {
+        showToast('Please enter an amount. · براہ کرم رقم درج کریں۔');
+        return;
+      }
+
+      const amt = parseInt(amountStr);
+      UDHAAR.push({
+        id: Date.now(),
+        amount: amt,
+        paidAmount: 0,
+        name: name,
+        date: Date.now(),
+        isPaid: false
+      });
+
+      if (APP_STATS && APP_STATS.today) {
+        APP_STATS.today.udhaarGiven = (APP_STATS.today.udhaarGiven || 0) + amt;
+      }
+
+      saveData();
+      goBack();
+      renderUdhaar();
+    }
+
+    function setTime(btn, period) {
+      currentTime = period;
+      document.querySelectorAll('.time-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderStats();
+    }
+
+    function transferStats(from, to) {
+      showCustomModal({
+        icon: '<i data-feather="calendar" style="color:#3b82f6; width:28px; height:28px;"></i>',
+        iconBg: '#EFF6FF',
+        title: `End ${from.charAt(0).toUpperCase() + from.slice(1)}`,
+        desc: `Are you sure you want to end the ${from}? This will transfer stats to ${to}.`,
+        confirmText: 'Transfer',
+        confirmColor: '#3b82f6',
+        showInput: false,
+        onConfirm: () => {
+          const f = APP_STATS[from];
+          const t = APP_STATS[to];
+          t.sales += f.sales;
+          t.profit += f.profit;
+          t.cash += f.cash;
+          t.udhaarGiven = (t.udhaarGiven || 0) + (f.udhaarGiven || 0);
+          t.udhaarPaid = (t.udhaarPaid || 0) + (f.udhaarPaid || 0);
+          t.expenses = (t.expenses || 0) + (f.expenses || 0);
+          for (let id in f.items) {
+            t.items[id] = (t.items[id] || 0) + f.items[id];
+          }
+          APP_STATS[from] = { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 };
+          saveData();
+          renderStats();
+          showToast(`${from} ended successfully!`);
+          closeModal();
+        }
+      });
+      feather.replace();
+    }
+
+    function resetMonthStats() {
+      showCustomModal({
+        icon: '<i data-feather="calendar" style="color:var(--primary); width:28px; height:28px;"></i>',
+        iconBg: '#f0fdf4',
+        title: 'End Month',
+        desc: `Are you sure you want to end the month? This will clear current month stats to start fresh.`,
+        confirmText: 'End Month',
+        confirmColor: 'var(--primary)',
+        showInput: false,
+        onConfirm: () => {
+          APP_STATS.month = { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 };
+          saveData();
+          renderStats();
+          showToast(`Month ended successfully!`);
+          closeModal();
+        }
+      });
+      feather.replace();
+    }
+
+    function renderStats() {
+      if (!APP_STATS) return;
+      const stats = APP_STATS[currentTime];
+
+      let totalSales = 0;
+      let grossProfit = 0;
+      for (let id in stats.items) {
+        let p = PRODUCTS.find(x => x.id === parseInt(id));
+        if (p) {
+          let soldUnits = stats.items[id];
+          totalSales += p.sell * soldUnits;
+          grossProfit += (p.sell - p.cost) * soldUnits;
+        }
+      }
+
+      let todaysUdhaar = stats.udhaarGiven || 0;
+      let udhaarPaid = stats.udhaarPaid || 0;
+      let expenses = stats.expenses || 0;
+
+      let totalUdhar = 0;
+      UDHAAR.forEach(u => {
+        let paid = u.paidAmount || (u.isPaid ? u.amount : 0);
+        totalUdhar += (u.amount - paid);
+      });
+
+      let cashReceived = totalSales - todaysUdhaar + udhaarPaid;
+      let netProfit = cashReceived - expenses;
+
+      let itemsArray = [];
+      for (let id in stats.items) {
+        itemsArray.push({ id: parseInt(id), sold: stats.items[id] });
+      }
+
+      let chartHtml = '';
+      if (itemsArray.length > 0) {
+        itemsArray.sort((a, b) => b.sold - a.sold);
+        let maxSold = itemsArray[0].sold || 1;
+
+        let topItems = itemsArray.slice(0, 6);
+
+        let barsHtml = '';
+        let labelsHtml = '';
+
+        topItems.forEach(item => {
+          let p = PRODUCTS.find(x => x.id === item.id);
+          if (!p || item.sold <= 0) return;
+          let pct = (item.sold / maxSold) * 100;
+          let barColor = pct > 75 ? 'var(--success)' : pct > 40 ? '#3b82f6' : 'var(--warning)';
+
+          barsHtml += `
         <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;">
           <span style="font-size:10px; font-weight:700; color:var(--text-main); margin-bottom:6px;">${item.sold}</span>
           <div style="width:100%; max-width:36px; height:${pct}%; background:${barColor}; border-radius:6px 6px 0 0; transition:height 0.5s;"></div>
         </div>
       `;
-      labelsHtml += `
+          labelsHtml += `
         <div style="flex:1; text-align:center; font-size:9px; color:var(--text-muted); font-weight:600; padding:0 2px; word-break:break-word; line-height:1.2;">
           ${p.name}
         </div>
       `;
-    });
-    
-    chartHtml = `
+        });
+
+        chartHtml = `
       <div style="display:flex; padding-top:12px;">
         <!-- Y Axis -->
         <div style="display:flex; flex-direction:column; justify-content:space-between; align-items:flex-end; padding-right:12px; border-right:2px solid #e5e7eb; font-size:10px; color:var(--text-muted); font-weight:600; height:180px;">
@@ -1723,22 +2669,22 @@ function renderStats() {
       </div>
       <div style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:16px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase;">Inventory Items (Top 6)</div>
     `;
-  } else {
-    chartHtml = '<div style="font-size:13px; color:var(--text-muted); text-align:center; padding:12px 0;">No sales data available.</div>';
-  }
-  
-  let btnHtml = '';
-  if (currentTime === 'today') {
-    btnHtml = `<button class="btn-primary" style="margin-top:16px;" onclick="transferStats('today','week')">End of Day · دن کا اختتام</button>`;
-  } else if (currentTime === 'week') {
-    btnHtml = `<button class="btn-primary" style="margin-top:16px;" onclick="transferStats('week','month')">End of Week · ہفتے کا اختتام</button>`;
-  } else if (currentTime === 'month') {
-    btnHtml = `<button class="btn-primary" style="margin-top:16px;" onclick="resetMonthStats()">End of Month · مہینے کا اختتام</button>`;
-  }
+      } else {
+        chartHtml = '<div style="font-size:13px; color:var(--text-muted); text-align:center; padding:12px 0;">No sales data available.</div>';
+      }
 
-  const lowStock = PRODUCTS.filter(p => (p.qty-p.sold) <= 5);
+      let btnHtml = '';
+      if (currentTime === 'today') {
+        btnHtml = `<button class="btn-primary" style="margin-top:16px;" onclick="transferStats('today','week')">End of Day · دن کا اختتام</button>`;
+      } else if (currentTime === 'week') {
+        btnHtml = `<button class="btn-primary" style="margin-top:16px;" onclick="transferStats('week','month')">End of Week · ہفتے کا اختتام</button>`;
+      } else if (currentTime === 'month') {
+        btnHtml = `<button class="btn-primary" style="margin-top:16px;" onclick="resetMonthStats()">End of Month · مہینے کا اختتام</button>`;
+      }
 
-  document.getElementById('stats-content').innerHTML = `
+      const lowStock = PRODUCTS.filter(p => (p.qty - p.sold) <= 5);
+
+      document.getElementById('stats-content').innerHTML = `
     <div style="background:#fff; border-radius:16px; padding:16px; box-shadow:var(--shadow-sm); margin-bottom:16px;">
       <div style="font-size:15px; font-weight:700; color:var(--text-main); margin-bottom:16px;">Sales Snapshot · فروخت کا خلاصہ</div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
@@ -1776,16 +2722,17 @@ function renderStats() {
       </div>
     </div>
     ${lowStock.length ? `<div class="section-title" style="color:#c2410c; margin-top:16px;">⚠ Low Stock Alerts · کم سامان</div>
-    ${lowStock.map(p => `<div class="alert-item"><span style="color:var(--danger);"><i data-feather="${p.icon || 'package'}" style="width:18px;height:18px;"></i></span><div><div class="aname">${p.name}</div><div class="asub">${p.qty-p.sold} units remaining</div></div></div>`).join('')}` : ''}
+    ${lowStock.map(p => `<div class="alert-item"><span style="color:var(--danger);"><i data-feather="${p.icon || 'package'}" style="width:18px;height:18px;"></i></span><div><div class="aname">${p.name}</div><div class="asub">${p.qty - p.sold} units remaining</div></div></div>`).join('')}` : ''}
     ${btnHtml}
   `;
-  setTimeout(() => feather.replace(), 50);
-}
+      setTimeout(() => feather.replace(), 50);
+    }
 
-document.addEventListener('DOMContentLoaded', () => {
-  renderProducts(PRODUCTS);
-  feather.replace();
-});
-</script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProducts(PRODUCTS);
+      feather.replace();
+    });
+  </script>
 </body>
+
 </html>
