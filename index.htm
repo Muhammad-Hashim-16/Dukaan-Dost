@@ -205,7 +205,7 @@
       <div class="time-tabs">
         <button class="time-tab active" onclick="setTime(this,'today')">آج · Today</button>
         <button class="time-tab" onclick="setTime(this,'week')">ہفتہ · Week</button>
-        <button class="time-tab" onclick="setTime(this,'year')">سال · Year</button>
+        <button class="time-tab" onclick="setTime(this,'month')">مہینہ · Month</button>
       </div>
       <div id="stats-content"></div>
     </div>
@@ -549,9 +549,9 @@ function signIn() {
   const userKey = 'dukaan_user_' + phone;
   const userData = localStorage.getItem(userKey);
   const defaultStats = {
-    today: { sales: 0, profit: 0, cash: 0, items: {} },
-    week: { sales: 0, profit: 0, cash: 0, items: {} },
-    year: { sales: 0, profit: 0, cash: 0, items: {} }
+    today: { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 },
+    week: { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 },
+    month: { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 }
   };
   
   if (userData) {
@@ -564,6 +564,12 @@ function signIn() {
     EXPENSES = parsed.expenses || [];
     UDHAAR = parsed.udhaar || [];
     APP_STATS = parsed.appStats || JSON.parse(JSON.stringify(defaultStats));
+    if (APP_STATS.year && !APP_STATS.month) {
+      APP_STATS.month = APP_STATS.year;
+      delete APP_STATS.year;
+    } else if (!APP_STATS.month) {
+      APP_STATS.month = { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 };
+    }
     document.getElementById('store-name-display').innerText = parsed.storeName || 'Ali General Store';
   } else {
     const newStoreName = 'Store ' + phone.slice(-4);
@@ -1046,14 +1052,19 @@ function saveExpense() {
     return;
   }
   
+  const amt = parseInt(amountStr);
   EXPENSES.push({
     id: Date.now(),
     type,
-    amount: parseInt(amountStr),
+    amount: amt,
     desc,
     date: Date.now(),
     isPaid
   });
+  
+  if (APP_STATS && APP_STATS.today) {
+    APP_STATS.today.expenses = (APP_STATS.today.expenses || 0) + amt;
+  }
   
   saveData();
   goBack();
@@ -1509,7 +1520,7 @@ function payPartialUdhaar(id, prefix) {
   udh.paidAmount += val;
   if (udh.paidAmount >= udh.amount) udh.isPaid = true;
   if (APP_STATS && APP_STATS.today) {
-    APP_STATS.today.cash += val;
+    APP_STATS.today.udhaarPaid = (APP_STATS.today.udhaarPaid || 0) + val;
   }
   
   saveData();
@@ -1527,7 +1538,7 @@ function markUdhaarPaid(id) {
     udh.isPaid = true;
     udh.paidAmount = udh.amount;
     if (APP_STATS && APP_STATS.today) {
-      APP_STATS.today.cash += remaining;
+      APP_STATS.today.udhaarPaid = (APP_STATS.today.udhaarPaid || 0) + remaining;
     }
     saveData();
     renderUdhaar();
@@ -1554,14 +1565,19 @@ function saveUdhaar() {
     return;
   }
   
+  const amt = parseInt(amountStr);
   UDHAAR.push({
     id: Date.now(),
-    amount: parseInt(amountStr),
+    amount: amt,
     paidAmount: 0,
     name: name,
     date: Date.now(),
     isPaid: false
   });
+  
+  if (APP_STATS && APP_STATS.today) {
+    APP_STATS.today.udhaarGiven = (APP_STATS.today.udhaarGiven || 0) + amt;
+  }
   
   saveData();
   goBack();
@@ -1590,10 +1606,13 @@ function transferStats(from, to) {
       t.sales += f.sales;
       t.profit += f.profit;
       t.cash += f.cash;
+      t.udhaarGiven = (t.udhaarGiven || 0) + (f.udhaarGiven || 0);
+      t.udhaarPaid = (t.udhaarPaid || 0) + (f.udhaarPaid || 0);
+      t.expenses = (t.expenses || 0) + (f.expenses || 0);
       for (let id in f.items) {
         t.items[id] = (t.items[id] || 0) + f.items[id];
       }
-      APP_STATS[from] = { sales: 0, profit: 0, cash: 0, items: {} };
+      APP_STATS[from] = { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 };
       saveData();
       renderStats();
       showToast(`${from} ended successfully!`);
@@ -1603,20 +1622,20 @@ function transferStats(from, to) {
   feather.replace();
 }
 
-function resetYearStats() {
+function resetMonthStats() {
   showCustomModal({
-    icon: '<i data-feather="alert-triangle" style="color:var(--danger); width:28px; height:28px;"></i>',
-    iconBg: '#FEF2F2',
-    title: 'Reset Year Stats',
-    desc: `Are you sure you want to reset the year? All year stats will be permanently cleared.`,
-    confirmText: 'Reset',
-    confirmColor: 'var(--danger)',
+    icon: '<i data-feather="calendar" style="color:var(--primary); width:28px; height:28px;"></i>',
+    iconBg: '#f0fdf4',
+    title: 'End Month',
+    desc: `Are you sure you want to end the month? This will clear current month stats to start fresh.`,
+    confirmText: 'End Month',
+    confirmColor: 'var(--primary)',
     showInput: false,
     onConfirm: () => {
-      APP_STATS.year = { sales: 0, profit: 0, cash: 0, items: {} };
+      APP_STATS.month = { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 };
       saveData();
       renderStats();
-      showToast(`Year reset successfully!`);
+      showToast(`Month ended successfully!`);
       closeModal();
     }
   });
@@ -1627,37 +1646,95 @@ function renderStats() {
   if (!APP_STATS) return;
   const stats = APP_STATS[currentTime];
   
-  let totalUnpaid = 0;
+  let totalSales = 0;
+  let grossProfit = 0;
+  for (let id in stats.items) {
+    let p = PRODUCTS.find(x => x.id === parseInt(id));
+    if (p) {
+      let soldUnits = stats.items[id];
+      totalSales += p.sell * soldUnits;
+      grossProfit += (p.sell - p.cost) * soldUnits;
+    }
+  }
+  
+  let todaysUdhaar = stats.udhaarGiven || 0;
+  let udhaarPaid = stats.udhaarPaid || 0;
+  let expenses = stats.expenses || 0;
+  
+  let totalUdhar = 0;
   UDHAAR.forEach(u => {
     let paid = u.paidAmount || (u.isPaid ? u.amount : 0);
-    totalUnpaid += (u.amount - paid);
+    totalUdhar += (u.amount - paid);
   });
   
-  let fastestName = '-', slowestName = '-';
-  let fastestIcon = '📦', slowestIcon = '📦';
-  let fSold = 0, sSold = 0;
+  let cashReceived = totalSales - todaysUdhaar + udhaarPaid;
+  let netProfit = cashReceived - expenses;
   
   let itemsArray = [];
   for (let id in stats.items) {
     itemsArray.push({ id: parseInt(id), sold: stats.items[id] });
   }
   
+  let chartHtml = '';
   if (itemsArray.length > 0) {
     itemsArray.sort((a, b) => b.sold - a.sold);
-    let fProd = PRODUCTS.find(p => p.id === itemsArray[0].id);
-    let sProd = PRODUCTS.find(p => p.id === itemsArray[itemsArray.length - 1].id);
+    let maxSold = itemsArray[0].sold || 1;
     
-    if (fProd) { fastestName = fProd.name; fastestIcon = fProd.icon; fSold = itemsArray[0].sold; }
-    if (sProd) { slowestName = sProd.name; slowestIcon = sProd.icon; sSold = itemsArray[itemsArray.length - 1].sold; }
+    let topItems = itemsArray.slice(0, 6);
+    
+    let barsHtml = '';
+    let labelsHtml = '';
+    
+    topItems.forEach(item => {
+      let p = PRODUCTS.find(x => x.id === item.id);
+      if (!p || item.sold <= 0) return;
+      let pct = (item.sold / maxSold) * 100;
+      let barColor = pct > 75 ? 'var(--success)' : pct > 40 ? '#3b82f6' : 'var(--warning)';
+      
+      barsHtml += `
+        <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;">
+          <span style="font-size:10px; font-weight:700; color:var(--text-main); margin-bottom:6px;">${item.sold}</span>
+          <div style="width:100%; max-width:36px; height:${pct}%; background:${barColor}; border-radius:6px 6px 0 0; transition:height 0.5s;"></div>
+        </div>
+      `;
+      labelsHtml += `
+        <div style="flex:1; text-align:center; font-size:9px; color:var(--text-muted); font-weight:600; padding:0 2px; word-break:break-word; line-height:1.2;">
+          ${p.name}
+        </div>
+      `;
+    });
+    
+    chartHtml = `
+      <div style="display:flex; padding-top:12px;">
+        <!-- Y Axis -->
+        <div style="display:flex; flex-direction:column; justify-content:space-between; align-items:flex-end; padding-right:12px; border-right:2px solid #e5e7eb; font-size:10px; color:var(--text-muted); font-weight:600; height:180px;">
+          <span>${maxSold}</span>
+          <span>${Math.floor(maxSold / 2)}</span>
+          <span>0</span>
+        </div>
+        <!-- Chart Area -->
+        <div style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+          <div style="display:flex; align-items:flex-end; height:180px; padding-left:12px; gap:8px; border-bottom:2px solid #e5e7eb;">
+            ${barsHtml}
+          </div>
+          <div style="display:flex; padding-left:12px; gap:8px; margin-top:8px;">
+            ${labelsHtml}
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:16px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase;">Inventory Items (Top 6)</div>
+    `;
+  } else {
+    chartHtml = '<div style="font-size:13px; color:var(--text-muted); text-align:center; padding:12px 0;">No sales data available.</div>';
   }
   
   let btnHtml = '';
   if (currentTime === 'today') {
     btnHtml = `<button class="btn-primary" style="margin-top:16px;" onclick="transferStats('today','week')">End of Day · دن کا اختتام</button>`;
   } else if (currentTime === 'week') {
-    btnHtml = `<button class="btn-primary" style="margin-top:16px;" onclick="transferStats('week','year')">End of Week · ہفتے کا اختتام</button>`;
-  } else if (currentTime === 'year') {
-    btnHtml = `<button class="btn-danger" style="margin-top:16px;background:var(--danger);color:#fff;border:none;width:100%;padding:16px;border-radius:100px;font-size:15px;font-weight:700;cursor:pointer;" onclick="resetYearStats()">Reset Year · سال صاف کریں</button>`;
+    btnHtml = `<button class="btn-primary" style="margin-top:16px;" onclick="transferStats('week','month')">End of Week · ہفتے کا اختتام</button>`;
+  } else if (currentTime === 'month') {
+    btnHtml = `<button class="btn-primary" style="margin-top:16px;" onclick="resetMonthStats()">End of Month · مہینے کا اختتام</button>`;
   }
 
   const lowStock = PRODUCTS.filter(p => (p.qty-p.sold) <= 5);
@@ -1668,40 +1745,35 @@ function renderStats() {
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
         <div class="stat-card" style="box-shadow:none; border:1px solid #e5e7eb;">
           <div class="slabel">Total Sales</div>
-          <div class="svalue">Rs ${stats.sales.toLocaleString()}</div>
+          <div class="svalue">Rs ${totalSales.toLocaleString()}</div>
         </div>
         <div class="stat-card" style="box-shadow:none; border:1px solid #e5e7eb;">
           <div class="slabel">Cash Received</div>
-          <div class="svalue" style="color:#22c55e;">Rs ${stats.cash.toLocaleString()}</div>
+          <div class="svalue" style="color:#22c55e;">Rs ${cashReceived.toLocaleString()}</div>
         </div>
         <div class="stat-card" style="box-shadow:none; border:1px solid #e5e7eb;">
-          <div class="slabel">Pending Udhaar</div>
-          <div class="svalue" style="color:#ef4444;">Rs ${totalUnpaid.toLocaleString()}</div>
+          <div class="slabel">Today's Udhaar</div>
+          <div class="svalue" style="color:#ef4444;">Rs ${todaysUdhaar.toLocaleString()}</div>
         </div>
         <div class="stat-card" style="box-shadow:none; border:1px solid #e5e7eb;">
-          <div class="slabel">Profit</div>
-          <div class="svalue" style="color:#3b82f6;">Rs ${stats.profit.toLocaleString()}</div>
+          <div class="slabel">Net Profit</div>
+          <div class="svalue" style="color:#3b82f6;">Rs ${netProfit.toLocaleString()}</div>
+        </div>
+        <div class="stat-card" style="box-shadow:none; border:1px solid #e5e7eb;">
+          <div class="slabel">Total Pending Udhaar</div>
+          <div class="svalue" style="color:#ef4444;">Rs ${totalUdhar.toLocaleString()}</div>
+        </div>
+        <div class="stat-card" style="box-shadow:none; border:1px solid #e5e7eb;">
+          <div class="slabel">Gross Profit</div>
+          <div class="svalue" style="color:#10b981;">Rs ${grossProfit.toLocaleString()}</div>
         </div>
       </div>
     </div>
     
     <div style="background:#fff; border-radius:16px; padding:16px; box-shadow:var(--shadow-sm); margin-bottom:16px;">
       <div style="font-size:15px; font-weight:700; color:var(--text-main); margin-bottom:16px;">Insights · بصیرت</div>
-      <div style="display:flex; flex-direction:column; gap:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:#f0fdf4; border-radius:12px; border:1px solid #bbf7d0;">
-          <div>
-            <div style="font-size:12px; color:#166534; font-weight:600;">Fastest Selling</div>
-            <div style="font-size:14px; font-weight:700; color:#15803d; margin-top:2px;">${fastestIcon} ${fastestName}</div>
-          </div>
-          <div style="font-size:14px; font-weight:700; color:#166534;">${fSold} sold</div>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:#fef2f2; border-radius:12px; border:1px solid #fecaca;">
-          <div>
-            <div style="font-size:12px; color:#991b1b; font-weight:600;">Slowest Selling</div>
-            <div style="font-size:14px; font-weight:700; color:#b91c1c; margin-top:2px;">${slowestIcon} ${slowestName}</div>
-          </div>
-          <div style="font-size:14px; font-weight:700; color:#991b1b;">${sSold} sold</div>
-        </div>
+      <div style="display:flex; flex-direction:column; padding-top:4px;">
+        ${chartHtml}
       </div>
     </div>
     ${lowStock.length ? `<div class="section-title" style="color:#c2410c; margin-top:16px;">⚠ Low Stock Alerts · کم سامان</div>
