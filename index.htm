@@ -162,6 +162,7 @@
       <button class="nav-tab active" id="tab-inventory" onclick="switchTab('inventory')">📦 Inventory</button>
       <button class="nav-tab" id="tab-stats" onclick="switchTab('stats')">📊 Stats</button>
       <button class="nav-tab" id="tab-expenses" onclick="switchTab('expenses')">💸 Expenses</button>
+      <button class="nav-tab" id="tab-udhaar" onclick="switchTab('udhaar')">📓 Udhaar</button>
     </div>
     <div id="panel-inventory" class="screen-body">
       <div class="search-bar">
@@ -196,6 +197,18 @@
       <div class="section-title" style="margin-top: 16px;">Recent Expenses · حالیہ اخراجات</div>
       <div id="expenses-list"></div>
     </div>
+    <div id="panel-udhaar" class="screen-body" style="display:none;">
+      <div class="stat-grid" style="margin-bottom: 16px;">
+        <div class="stat-card" style="grid-column:1/-1;background:#fefce8;border:1px solid #fef08a;">
+          <div class="slabel">Total Udhaar · کل ادھار</div>
+          <div class="svalue" style="color:#a16207;font-size:22px;" id="udh-total">Rs 0</div>
+          <div style="font-size:12px; color:#a16207; margin-top:4px;" id="udh-breakdown">Paid: Rs 0 | Unpaid: Rs 0</div>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="openAddUdhaar()">+ Add Udhaar · ادھار درج کریں</button>
+      <div class="section-title" style="margin-top: 16px;">Recent Udhaar · حالیہ ادھار</div>
+      <div id="udhaar-list"></div>
+    </div>
     <button class="fab" id="fab-btn" onclick="openAddProduct()">+</button>
     <div class="bottom-nav">
       <button class="bnav-btn active" id="bnav-inv" onclick="switchTab('inventory')">
@@ -209,6 +222,10 @@
       <button class="bnav-btn" id="bnav-expenses" onclick="switchTab('expenses')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
         Expenses
+      </button>
+      <button class="bnav-btn" id="bnav-udhaar" onclick="switchTab('udhaar')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Udhaar
       </button>
     </div>
   </div>
@@ -296,6 +313,19 @@
     </div>
   </div>
 
+  <!-- ADD UDHAAR SCREEN -->
+  <div class="screen" id="screen-add-udhaar">
+    <div class="app-header">
+      <button class="back-btn" onclick="goBack()">← Cancel</button>
+      <h1 style="font-size:20px;font-weight:500;">نیا ادھار · Add Udhaar</h1>
+    </div>
+    <div class="screen-body">
+      <div class="form-group"><label class="form-label">Amount Given (PKR) · رقم</label><input class="form-input" id="udh-new-amount" type="number" min="0" placeholder="e.g. 500" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+      <div class="form-group"><label class="form-label">Customer Name (Optional) · گاہک کا نام</label><input class="form-input" id="udh-new-name" placeholder="e.g. Ali"></div>
+      <button class="btn-primary" onclick="saveUdhaar()">محفوظ کریں · Save Udhaar</button>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -325,6 +355,7 @@ const DEFAULT_PRODUCTS = [
 
 let PRODUCTS = [];
 let EXPENSES = [];
+let UDHAAR = [];
 let currentUserPhone = null;
 let currentTab = 'inventory';
 let currentTime = 'today';
@@ -343,6 +374,7 @@ function saveData() {
   const userData = JSON.parse(localStorage.getItem(userKey) || '{}');
   userData.products = PRODUCTS;
   userData.expenses = EXPENSES;
+  userData.udhaar = UDHAAR;
   userData.storeName = document.getElementById('store-name-display').innerText;
   localStorage.setItem(userKey, JSON.stringify(userData));
 }
@@ -378,13 +410,15 @@ function signIn() {
     }
     PRODUCTS = parsed.products || [];
     EXPENSES = parsed.expenses || [];
+    UDHAAR = parsed.udhaar || [];
     document.getElementById('store-name-display').innerText = parsed.storeName || 'Ali General Store';
   } else {
     const newStoreName = 'Store ' + phone.slice(-4);
     PRODUCTS = [...DEFAULT_PRODUCTS];
     EXPENSES = [];
+    UDHAAR = [];
     document.getElementById('store-name-display').innerText = newStoreName;
-    const newData = { pinHash: hashedPin, storeName: newStoreName, products: PRODUCTS, expenses: EXPENSES };
+    const newData = { pinHash: hashedPin, storeName: newStoreName, products: PRODUCTS, expenses: EXPENSES, udhaar: UDHAAR };
     localStorage.setItem(userKey, JSON.stringify(newData));
   }
   
@@ -445,6 +479,7 @@ function logout() {
   currentUserPhone = null;
   PRODUCTS = [];
   EXPENSES = [];
+  UDHAAR = [];
   toggleSettingsMenu();
   goTo('screen-login');
 }
@@ -463,16 +498,20 @@ function switchTab(tab) {
   document.getElementById('panel-inventory').style.display = tab==='inventory' ? 'block' : 'none';
   document.getElementById('panel-stats').style.display = tab==='stats' ? 'block' : 'none';
   document.getElementById('panel-expenses').style.display = tab==='expenses' ? 'block' : 'none';
+  document.getElementById('panel-udhaar').style.display = tab==='udhaar' ? 'block' : 'none';
   document.getElementById('tab-inventory').classList.toggle('active', tab==='inventory');
   document.getElementById('tab-stats').classList.toggle('active', tab==='stats');
   document.getElementById('tab-expenses').classList.toggle('active', tab==='expenses');
+  document.getElementById('tab-udhaar').classList.toggle('active', tab==='udhaar');
   document.getElementById('bnav-inv').classList.toggle('active', tab==='inventory');
   document.getElementById('bnav-stats').classList.toggle('active', tab==='stats');
   document.getElementById('bnav-expenses').classList.toggle('active', tab==='expenses');
+  document.getElementById('bnav-udhaar').classList.toggle('active', tab==='udhaar');
   document.getElementById('fab-btn').style.display = tab==='inventory' ? 'flex' : 'none';
-  document.getElementById('header-title').textContent = tab==='inventory' ? 'Inventory · انوینٹری' : tab==='stats' ? 'Stats · اعداد و شمار' : 'Expenses · اخراجات';
+  document.getElementById('header-title').textContent = tab==='inventory' ? 'Inventory · انوینٹری' : tab==='stats' ? 'Stats · اعداد و شمار' : tab==='expenses' ? 'Expenses · اخراجات' : 'Udhaar · ادھار';
   if (tab==='stats') renderStats();
   if (tab==='expenses') renderExpenses();
+  if (tab==='udhaar') renderUdhaar();
 }
 
 function renderProducts(list) {
@@ -682,6 +721,155 @@ function saveExpense() {
   saveData();
   goBack();
   renderExpenses();
+}
+
+function renderUdhaar() {
+  let totalPaid = 0, totalUnpaid = 0;
+  UDHAAR.forEach(u => {
+    if (u.paidAmount === undefined) u.paidAmount = u.isPaid ? u.amount : 0;
+    totalPaid += u.paidAmount;
+    totalUnpaid += (u.amount - u.paidAmount);
+  });
+  
+  document.getElementById('udh-total').textContent = 'Rs ' + (totalPaid + totalUnpaid).toLocaleString();
+  document.getElementById('udh-breakdown').textContent = `Paid: Rs ${totalPaid.toLocaleString()} | Unpaid: Rs ${totalUnpaid.toLocaleString()}`;
+  
+  const list = document.getElementById('udhaar-list');
+  if (UDHAAR.length === 0) {
+    list.innerHTML = '<div style="text-align:center;color:#6b7280;margin-top:20px;font-size:13px;">No udhaar recorded yet.</div>';
+  } else {
+    list.innerHTML = [...UDHAAR].reverse().map(u => {
+      if (u.paidAmount === undefined) u.paidAmount = u.isPaid ? u.amount : 0;
+      
+      const title = u.name ? `Udhaar - ${u.name}` : 'Udhaar';
+      const dateStr = new Date(u.date).toLocaleDateString();
+      const remaining = u.amount - u.paidAmount;
+      const isUnpaid = remaining > 0;
+      const isPartiallyPaid = u.paidAmount > 0 && remaining > 0;
+      
+      let statusHtml = '';
+      let borderCol = '';
+      if (!isUnpaid) {
+        statusHtml = ' · <span style="color:#22c55e;font-weight:500;">Fully Paid</span>';
+        borderCol = '#22c55e';
+      } else if (isPartiallyPaid) {
+        statusHtml = ` · <span style="color:#f59e0b;font-weight:500;">Partially Paid (Owes Rs ${remaining.toLocaleString()})</span>`;
+        borderCol = '#f59e0b';
+      } else {
+        statusHtml = ` · <span style="color:#ef4444;font-weight:500;">Unpaid (Owes Rs ${remaining.toLocaleString()})</span>`;
+        borderCol = '#ef4444';
+      }
+
+      return `<div class="rank-card" style="border-left: 4px solid ${borderCol}; flex-direction: column; align-items: stretch; gap: 8px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="rank-icon">📓</div>
+          <div style="flex:1"><div class="rname">${title}</div><div class="rsub">${dateStr}${statusHtml}</div></div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+            <span class="rank-badge" style="background:#f3f4f6; color:#374151; font-size: 13px; font-weight:500;">Total: Rs ${u.amount.toLocaleString()}</span>
+          </div>
+        </div>
+        ${isUnpaid ? `
+        <div style="display:flex; justify-content: flex-end; align-items: center; gap: 6px; border-top: 1px solid #f3f4f6; padding-top: 8px;">
+          <div id="udh-actions-${u.id}" style="display:flex; gap:6px;">
+            <button onclick="showPartialInput(${u.id})" style="padding:6px 10px; font-size:12px; background:#f59e0b; color:#fff; border:none; border-radius:4px; cursor:pointer;">Partially Paid</button>
+            <button onclick="markUdhaarPaid(${u.id})" style="padding:6px 10px; font-size:12px; background:#22c55e; color:#fff; border:none; border-radius:4px; cursor:pointer;">Pay Full</button>
+          </div>
+          <div id="udh-partial-div-${u.id}" style="display:none; align-items: center; gap: 6px;">
+            <input type="number" id="pay-udh-${u.id}" class="form-input" style="padding:6px; width:90px; font-size:13px; margin:0;" placeholder="Amount">
+            <button onclick="payPartialUdhaar(${u.id})" style="padding:6px 10px; font-size:12px; background:#f59e0b; color:#fff; border:none; border-radius:4px; cursor:pointer;">Confirm</button>
+            <button onclick="hidePartialInput(${u.id})" style="padding:6px 10px; font-size:12px; background:#6b7280; color:#fff; border:none; border-radius:4px; cursor:pointer;">Cancel</button>
+          </div>
+        </div>` : ''}
+      </div>`;
+    }).join('');
+  }
+}
+
+function showPartialInput(id) {
+  const actions = document.getElementById('udh-actions-' + id);
+  const partialDiv = document.getElementById('udh-partial-div-' + id);
+  if (actions && partialDiv) {
+    actions.style.display = 'none';
+    partialDiv.style.display = 'flex';
+  }
+}
+
+function hidePartialInput(id) {
+  const actions = document.getElementById('udh-actions-' + id);
+  const partialDiv = document.getElementById('udh-partial-div-' + id);
+  if (actions && partialDiv) {
+    actions.style.display = 'flex';
+    partialDiv.style.display = 'none';
+  }
+}
+
+function payPartialUdhaar(id) {
+  const udh = UDHAAR.find(x => x.id === id);
+  if (!udh) return;
+  const inputEl = document.getElementById('pay-udh-' + id);
+  if (!inputEl) return;
+  
+  let val = parseInt(inputEl.value);
+  if (isNaN(val) || val <= 0) {
+    showToast('Enter a valid amount. · صحیح رقم درج کریں');
+    return;
+  }
+  
+  if (udh.paidAmount === undefined) udh.paidAmount = udh.isPaid ? udh.amount : 0;
+  
+  let remaining = udh.amount - udh.paidAmount;
+  if (val > remaining) {
+    showToast('Amount exceeds remaining udhaar. · رقم باقی ادھار سے زیادہ ہے');
+    return;
+  }
+  
+  udh.paidAmount += val;
+  if (udh.paidAmount >= udh.amount) udh.isPaid = true;
+  
+  saveData();
+  renderUdhaar();
+  showToast('Payment received! · رقم وصول ہو گئی');
+}
+
+function markUdhaarPaid(id) {
+  const udh = UDHAAR.find(x => x.id === id);
+  if (udh) {
+    udh.isPaid = true;
+    udh.paidAmount = udh.amount;
+    saveData();
+    renderUdhaar();
+    showToast('Udhaar marked as fully paid! · ادھار مکمل ادا کر دیا گیا');
+  }
+}
+
+function openAddUdhaar() {
+  document.getElementById('udh-new-amount').value = '';
+  document.getElementById('udh-new-name').value = '';
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-add-udhaar').classList.add('active');
+}
+
+function saveUdhaar() {
+  const amountStr = document.getElementById('udh-new-amount').value.trim();
+  const name = document.getElementById('udh-new-name').value.trim();
+  
+  if (!amountStr) {
+    showToast('Please enter an amount. · براہ کرم رقم درج کریں۔');
+    return;
+  }
+  
+  UDHAAR.push({
+    id: Date.now(),
+    amount: parseInt(amountStr),
+    paidAmount: 0,
+    name: name,
+    date: Date.now(),
+    isPaid: false
+  });
+  
+  saveData();
+  goBack();
+  renderUdhaar();
 }
 
 function setTime(btn, period) {
