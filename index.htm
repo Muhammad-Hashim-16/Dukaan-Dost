@@ -918,11 +918,14 @@ function generateUdhaarCardHTML(u, prefix) {
     borderCol = '#ef4444';
   }
 
-  return `<div class="rank-card" style="border-left: 4px solid ${borderCol}; flex-direction: column; align-items: stretch; gap: 8px;">
+  return `<div class="rank-card" style="position: relative; border-left: 4px solid ${borderCol}; flex-direction: column; align-items: stretch; gap: 8px;">
     <div style="display:flex; align-items:center; gap:12px;">
       <div class="rank-icon"><span class="cemoji">${!isUnpaid ? '✅' : '⏳'}</span></div>
       <div style="flex:1"><div class="rname">${title}</div><div class="rsub">${dateStr}${statusHtml}</div></div>
       <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+        <div style="cursor: pointer; color: #ef4444;" onclick="showDeleteConfirm(${u.id}, '${prefix}')">
+          <i data-feather="trash-2" style="width: 14px; height: 14px;"></i>
+        </div>
         <span class="rank-badge" style="background:var(--bg-main); color:var(--text-main); font-size: 13px; font-weight:500;">Owes: Rs ${remaining.toLocaleString()}</span>
       </div>
     </div>
@@ -938,11 +941,44 @@ function generateUdhaarCardHTML(u, prefix) {
         <button onclick="hidePartialInput(${u.id}, '${prefix}')" style="padding:6px 10px; font-size:12px; background:#6b7280; color:#fff; border:none; border-radius:4px; cursor:pointer;">Cancel</button>
       </div>
     </div>` : ''}
+    <div id="udh-del-confirm-${prefix}-${u.id}" style="display: none; background: #fff1f2; padding: 10px; border-radius: 6px; margin-top: 4px; border: 1px solid #fecdd3; text-align: center;">
+      <div style="font-size: 13px; color: #be123c; font-weight: 500; margin-bottom: 8px;">Are you sure you want to delete this? · کیا آپ واقعی اسے حذف کرنا چاہتے ہیں؟</div>
+      <div style="display: flex; gap: 8px; justify-content: center;">
+        <button onclick="confirmDeleteUdhaar(${u.id})" style="padding: 6px 12px; font-size: 12px; background: #e11d48; color: white; border: none; border-radius: 4px; cursor: pointer;">Yes · ہاں</button>
+        <button onclick="hideDeleteConfirm(${u.id}, '${prefix}')" style="padding: 6px 12px; font-size: 12px; background: #e5e7eb; color: #374151; border: none; border-radius: 4px; cursor: pointer;">No · نہیں</button>
+      </div>
+    </div>
   </div>`;
 }
 
 let showingUdhaarHistory = false;
 let filterPersonName = null;
+
+function showDeleteConfirm(id, prefix) {
+  document.getElementById(`udh-del-confirm-${prefix}-${id}`).style.display = 'block';
+  const actions = document.getElementById(`udh-actions-${prefix}-${id}`);
+  if(actions) actions.style.display = 'none';
+  const partial = document.getElementById(`udh-partial-div-${prefix}-${id}`);
+  if(partial) partial.style.display = 'none';
+}
+
+function hideDeleteConfirm(id, prefix) {
+  document.getElementById(`udh-del-confirm-${prefix}-${id}`).style.display = 'none';
+  const actions = document.getElementById(`udh-actions-${prefix}-${id}`);
+  if(actions) actions.style.display = 'flex';
+}
+
+function confirmDeleteUdhaar(id) {
+  const index = UDHAAR.findIndex(u => u.id === id);
+  if (index !== -1) {
+    UDHAAR.splice(index, 1);
+    saveData();
+    renderUdhaar();
+    if (document.getElementById('screen-recent-udhaar').classList.contains('active')) {
+      renderRecentUdhaarScreen();
+    }
+  }
+}
 
 let showingOldestFull = false;
 let showingMostFull = false;
