@@ -161,6 +161,7 @@
     <div class="nav-tabs">
       <button class="nav-tab active" id="tab-inventory" onclick="switchTab('inventory')">📦 Inventory</button>
       <button class="nav-tab" id="tab-stats" onclick="switchTab('stats')">📊 Stats</button>
+      <button class="nav-tab" id="tab-expenses" onclick="switchTab('expenses')">💸 Expenses</button>
     </div>
     <div id="panel-inventory" class="screen-body">
       <div class="search-bar">
@@ -177,6 +178,24 @@
       </div>
       <div id="stats-content"></div>
     </div>
+    <div id="panel-expenses" class="screen-body" style="display:none;">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="slabel">Wages · تنخواہ</div><div class="svalue" id="exp-wages">Rs 0</div></div>
+        <div class="stat-card"><div class="slabel">Rent · کرایہ</div><div class="svalue" id="exp-rent">Rs 0</div></div>
+        <div class="stat-card"><div class="slabel">Bills · بل</div><div class="svalue" id="exp-bills">Rs 0</div></div>
+        <div class="stat-card"><div class="slabel">Other · دیگر</div><div class="svalue" id="exp-other">Rs 0</div></div>
+        <div class="stat-card" style="grid-column:1/-1;background:#fef2f2;border:1px solid #fecaca;">
+          <div class="slabel">Total Expenses · کل اخراجات</div>
+          <div class="svalue" style="color:#b91c1c;font-size:22px;" id="exp-total">Rs 0</div>
+          <div style="font-size:12px; color:#b91c1c; margin-top:4px;" id="exp-breakdown">Paid: Rs 0 | Pending: Rs 0</div>
+        </div>
+      </div>
+      <div style="margin-top: 16px;">
+        <button class="btn-primary" onclick="openAddExpense()">+ Add Expense · خرچہ درج کریں</button>
+      </div>
+      <div class="section-title" style="margin-top: 16px;">Recent Expenses · حالیہ اخراجات</div>
+      <div id="expenses-list"></div>
+    </div>
     <button class="fab" id="fab-btn" onclick="openAddProduct()">+</button>
     <div class="bottom-nav">
       <button class="bnav-btn active" id="bnav-inv" onclick="switchTab('inventory')">
@@ -186,6 +205,10 @@
       <button class="bnav-btn" id="bnav-stats" onclick="switchTab('stats')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-6"/></svg>
         Stats
+      </button>
+      <button class="bnav-btn" id="bnav-expenses" onclick="switchTab('expenses')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        Expenses
       </button>
     </div>
   </div>
@@ -244,6 +267,35 @@
     </div>
   </div>
 
+  <!-- ADD EXPENSE SCREEN -->
+  <div class="screen" id="screen-add-expense">
+    <div class="app-header">
+      <button class="back-btn" onclick="goBack()">← Cancel</button>
+      <h1 style="font-size:20px;font-weight:500;">نیا خرچہ · Add Expense</h1>
+    </div>
+    <div class="screen-body">
+      <div class="form-group">
+        <label class="form-label">Expense Type · خرچے کی قسم</label>
+        <select class="form-input" id="exp-new-type" style="appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%231a472a%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 14px top 50%; background-size: 12px auto;">
+          <option value="wages">Wages · تنخواہ</option>
+          <option value="rent">Rent · کرایہ</option>
+          <option value="bills">Bills · بل</option>
+          <option value="other">Other · دیگر</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status · حیثیت</label>
+        <select class="form-input" id="exp-new-status" style="appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%231a472a%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 14px top 50%; background-size: 12px auto;">
+          <option value="paid">Already Paid · ادا کر دیا</option>
+          <option value="unpaid">Future/Pending · ابھی ادا نہیں کیا</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Amount (PKR) · رقم</label><input class="form-input" id="exp-new-amount" type="number" min="0" placeholder="5000" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
+      <div class="form-group"><label class="form-label">Description (Optional) · تفصیل</label><input class="form-input" id="exp-new-desc" placeholder="e.g. Electricity Bill"></div>
+      <button class="btn-primary" onclick="saveExpense()">محفوظ کریں · Save Expense</button>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -272,6 +324,7 @@ const DEFAULT_PRODUCTS = [
 ];
 
 let PRODUCTS = [];
+let EXPENSES = [];
 let currentUserPhone = null;
 let currentTab = 'inventory';
 let currentTime = 'today';
@@ -289,6 +342,7 @@ function saveData() {
   const userKey = 'dukaan_user_' + currentUserPhone;
   const userData = JSON.parse(localStorage.getItem(userKey) || '{}');
   userData.products = PRODUCTS;
+  userData.expenses = EXPENSES;
   userData.storeName = document.getElementById('store-name-display').innerText;
   localStorage.setItem(userKey, JSON.stringify(userData));
 }
@@ -323,12 +377,14 @@ function signIn() {
       return;
     }
     PRODUCTS = parsed.products || [];
+    EXPENSES = parsed.expenses || [];
     document.getElementById('store-name-display').innerText = parsed.storeName || 'Ali General Store';
   } else {
     const newStoreName = 'Store ' + phone.slice(-4);
     PRODUCTS = [...DEFAULT_PRODUCTS];
+    EXPENSES = [];
     document.getElementById('store-name-display').innerText = newStoreName;
-    const newData = { pinHash: hashedPin, storeName: newStoreName, products: PRODUCTS };
+    const newData = { pinHash: hashedPin, storeName: newStoreName, products: PRODUCTS, expenses: EXPENSES };
     localStorage.setItem(userKey, JSON.stringify(newData));
   }
   
@@ -388,6 +444,7 @@ function logout() {
   document.getElementById('login-pin').value = '';
   currentUserPhone = null;
   PRODUCTS = [];
+  EXPENSES = [];
   toggleSettingsMenu();
   goTo('screen-login');
 }
@@ -405,13 +462,17 @@ function switchTab(tab) {
   currentTab = tab;
   document.getElementById('panel-inventory').style.display = tab==='inventory' ? 'block' : 'none';
   document.getElementById('panel-stats').style.display = tab==='stats' ? 'block' : 'none';
+  document.getElementById('panel-expenses').style.display = tab==='expenses' ? 'block' : 'none';
   document.getElementById('tab-inventory').classList.toggle('active', tab==='inventory');
   document.getElementById('tab-stats').classList.toggle('active', tab==='stats');
+  document.getElementById('tab-expenses').classList.toggle('active', tab==='expenses');
   document.getElementById('bnav-inv').classList.toggle('active', tab==='inventory');
   document.getElementById('bnav-stats').classList.toggle('active', tab==='stats');
+  document.getElementById('bnav-expenses').classList.toggle('active', tab==='expenses');
   document.getElementById('fab-btn').style.display = tab==='inventory' ? 'flex' : 'none';
-  document.getElementById('header-title').textContent = tab==='inventory' ? 'Inventory · انوینٹری' : 'Stats · اعداد و شمار';
+  document.getElementById('header-title').textContent = tab==='inventory' ? 'Inventory · انوینٹری' : tab==='stats' ? 'Stats · اعداد و شمار' : 'Expenses · اخراجات';
   if (tab==='stats') renderStats();
+  if (tab==='expenses') renderExpenses();
 }
 
 function renderProducts(list) {
@@ -515,6 +576,94 @@ function saveProduct() {
   saveData();
   goBack();
   renderProducts(PRODUCTS);
+}
+
+function renderExpenses() {
+  let wages = 0, rent = 0, bills = 0, other = 0;
+  let totalPaid = 0, totalUnpaid = 0;
+  EXPENSES.forEach(e => {
+    if (e.type === 'wages') wages += e.amount;
+    else if (e.type === 'rent') rent += e.amount;
+    else if (e.type === 'bills') bills += e.amount;
+    else other += e.amount;
+    
+    if (e.isPaid !== false) totalPaid += e.amount;
+    else totalUnpaid += e.amount;
+  });
+  
+  document.getElementById('exp-wages').textContent = 'Rs ' + wages.toLocaleString();
+  document.getElementById('exp-rent').textContent = 'Rs ' + rent.toLocaleString();
+  document.getElementById('exp-bills').textContent = 'Rs ' + bills.toLocaleString();
+  document.getElementById('exp-other').textContent = 'Rs ' + other.toLocaleString();
+  document.getElementById('exp-total').textContent = 'Rs ' + (totalPaid + totalUnpaid).toLocaleString();
+  document.getElementById('exp-breakdown').textContent = `Paid: Rs ${totalPaid.toLocaleString()} | Pending: Rs ${totalUnpaid.toLocaleString()}`;
+  
+  const list = document.getElementById('expenses-list');
+  if (EXPENSES.length === 0) {
+    list.innerHTML = '<div style="text-align:center;color:#6b7280;margin-top:20px;font-size:13px;">No expenses recorded yet.</div>';
+  } else {
+    list.innerHTML = [...EXPENSES].reverse().map(e => {
+      let icon = e.type === 'wages' ? '👥' : e.type === 'rent' ? '🏠' : e.type === 'bills' ? '📄' : '📦';
+      let title = e.type.charAt(0).toUpperCase() + e.type.slice(1);
+      if (e.desc) title += ' - ' + e.desc;
+      const dateStr = new Date(e.date).toLocaleDateString();
+      const isUnpaid = e.isPaid === false;
+      return `<div class="rank-card" style="${isUnpaid ? 'border-left: 4px solid #f59e0b;' : ''}">
+        <div class="rank-icon">${icon}</div>
+        <div style="flex:1"><div class="rname">${title}</div><div class="rsub">${dateStr}${isUnpaid ? ' · <span style="color:#f59e0b;font-weight:500;">Pending</span>' : ''}</div></div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+          <span class="rank-badge" style="background:${isUnpaid ? '#fef3c7' : '#fee2e2'}; color:${isUnpaid ? '#92400e' : '#b91c1c'}; font-size: 13px; font-weight:500;">- Rs ${e.amount.toLocaleString()}</span>
+          ${isUnpaid ? `<button onclick="markExpensePaid(${e.id})" style="padding:4px 8px; font-size:11px; background:#16a34a; color:#fff; border:none; border-radius:4px; cursor:pointer;">Mark Paid</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function markExpensePaid(id) {
+  const exp = EXPENSES.find(x => x.id === id);
+  if (exp) {
+    exp.isPaid = true;
+    saveData();
+    renderExpenses();
+    showToast('Expense marked as paid! · خرچہ ادا کر دیا گیا');
+  }
+}
+
+function openAddExpense() {
+  document.getElementById('exp-new-amount').value = '';
+  document.getElementById('exp-new-desc').value = '';
+  document.getElementById('exp-new-type').value = 'wages';
+  const statusEl = document.getElementById('exp-new-status');
+  if (statusEl) statusEl.value = 'paid';
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-add-expense').classList.add('active');
+}
+
+function saveExpense() {
+  const type = document.getElementById('exp-new-type').value;
+  const amountStr = document.getElementById('exp-new-amount').value.trim();
+  const desc = document.getElementById('exp-new-desc').value.trim();
+  const statusEl = document.getElementById('exp-new-status');
+  const isPaid = statusEl ? (statusEl.value === 'paid') : true;
+  
+  if (!amountStr) {
+    showToast('Please enter an amount. · براہ کرم رقم درج کریں۔');
+    return;
+  }
+  
+  EXPENSES.push({
+    id: Date.now(),
+    type,
+    amount: parseInt(amountStr),
+    desc,
+    date: Date.now(),
+    isPaid
+  });
+  
+  saveData();
+  goBack();
+  renderExpenses();
 }
 
 function setTime(btn, period) {
