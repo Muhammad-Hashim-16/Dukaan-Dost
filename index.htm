@@ -211,10 +211,13 @@
     </div>
     <div id="panel-expenses" class="screen-body" style="display:none;">
       <div class="stat-grid">
+        <div style="grid-column: 1/-1; font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: -4px;">This Month · اس مہینے</div>
         <div class="stat-card"><div class="slabel">Wages · تنخواہ</div><div class="svalue" id="exp-wages">Rs 0</div></div>
         <div class="stat-card"><div class="slabel">Rent · کرایہ</div><div class="svalue" id="exp-rent">Rs 0</div></div>
         <div class="stat-card"><div class="slabel">Bills · بل</div><div class="svalue" id="exp-bills">Rs 0</div></div>
         <div class="stat-card"><div class="slabel">Other · دیگر</div><div class="svalue" id="exp-other">Rs 0</div></div>
+        
+        <div style="grid-column: 1/-1; font-size: 14px; font-weight: 700; color: var(--text-main); margin-top: 8px; margin-bottom: -4px;">Overall · کل</div>
         <div class="stat-card" style="grid-column:1/-1;background:var(--primary);color:#fff;">
           <div class="slabel" style="color:rgba(255,255,255,0.8);">Total Expenses · کل اخراجات</div>
           <div class="svalue" style="color:#fff;font-size:32px;" id="exp-total">Rs 0</div>
@@ -785,11 +788,21 @@ function saveProduct() {
 function renderExpenses() {
   let wages = 0, rent = 0, bills = 0, other = 0;
   let totalPaid = 0, totalUnpaid = 0;
+  
+  const now = new Date();
+  const currentMonth = now.getMonth();
+  const currentYear = now.getFullYear();
+
   EXPENSES.forEach(e => {
-    if (e.type === 'wages') wages += e.amount;
-    else if (e.type === 'rent') rent += e.amount;
-    else if (e.type === 'bills') bills += e.amount;
-    else other += e.amount;
+    const expDate = new Date(e.date);
+    const isThisMonth = expDate.getMonth() === currentMonth && expDate.getFullYear() === currentYear;
+
+    if (isThisMonth) {
+      if (e.type === 'wages') wages += e.amount;
+      else if (e.type === 'rent') rent += e.amount;
+      else if (e.type === 'bills') bills += e.amount;
+      else other += e.amount;
+    }
     
     if (e.isPaid !== false) totalPaid += e.amount;
     else totalUnpaid += e.amount;
