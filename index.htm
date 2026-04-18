@@ -354,13 +354,8 @@
       <button class="back-btn" onclick="goBack()">← Back</button>
       <h1 style="font-size:20px;font-weight:500;">Recent Expenses · حالیہ اخراجات</h1>
     </div>
-    <div class="screen-body">
-      <div class="section-title">Today's Expenses · آج کے اخراجات</div>
-      <div class="stat-card" style="margin-bottom: 16px; background:#fff; border:1px solid #e5e7eb;">
-        <div class="svalue" id="summary-today" style="color:#b91c1c;">Rs 0</div>
-      </div>
-      <div class="section-title" style="margin-top: 16px;">All Expenses List · تمام اخراجات</div>
-      <div id="expenses-list"></div>
+    <div class="screen-body" id="categorized-expenses-list">
+      <!-- Generated dynamically by renderCategorizedExpenses -->
     </div>
   </div>
 
@@ -774,25 +769,8 @@ function renderExpenses() {
   document.getElementById('exp-total').textContent = 'Rs ' + (totalPaid + totalUnpaid).toLocaleString();
   document.getElementById('exp-breakdown').textContent = `Paid: Rs ${totalPaid.toLocaleString()} | Pending: Rs ${totalUnpaid.toLocaleString()}`;
   
-  const list = document.getElementById('expenses-list');
-  if (EXPENSES.length === 0) {
-    list.innerHTML = '<div style="text-align:center;color:#6b7280;margin-top:20px;font-size:13px;">No expenses recorded yet.</div>';
-  } else {
-    list.innerHTML = [...EXPENSES].reverse().map(e => {
-      let icon = e.type === 'wages' ? '👥' : e.type === 'rent' ? '🏠' : e.type === 'bills' ? '🧾' : '📦';
-      let title = e.type.charAt(0).toUpperCase() + e.type.slice(1);
-      if (e.desc) title += ' - ' + e.desc;
-      const dateStr = new Date(e.date).toLocaleDateString();
-      const isUnpaid = e.isPaid === false;
-      return `<div class="rank-card" style="${isUnpaid ? 'border-left: 4px solid var(--warning);' : ''}">
-        <div class="rank-icon"><span class="cemoji">${icon}</span></div>
-        <div style="flex:1"><div class="rname">${title}</div><div class="rsub">${dateStr}${isUnpaid ? ' · <span style="color:var(--warning);font-weight:500;">Pending</span>' : ''}</div></div>
-        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
-          <span class="rank-badge" style="background:${isUnpaid ? '#fef3c7' : '#fee2e2'}; color:${isUnpaid ? '#92400e' : '#b91c1c'}; font-size: 13px; font-weight:500;">- Rs ${e.amount.toLocaleString()}</span>
-          ${isUnpaid ? `<button onclick="markExpensePaid(${e.id})" style="padding:4px 8px; font-size:11px; background:var(--success); color:#fff; border:none; border-radius:4px; cursor:pointer;">Mark Paid</button>` : ''}
-        </div>
-      </div>`;
-    }).join('');
+  if (document.getElementById('categorized-expenses-list')) {
+    renderCategorizedExpenses();
   }
   setTimeout(() => feather.replace(), 50);
 }
@@ -843,24 +821,170 @@ function saveExpense() {
   renderExpenses();
 }
 
-function openRecentExpenses() {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-recent-expenses').classList.add('active');
-  renderRecentExpensesSummary();
+let expenseCatState = {
+  today: { isOpen: true, showAll: false },
+  week: { isOpen: true, showAll: false },
+  month: { isOpen: true, showAll: false }
+};
+
+function toggleExpenseCategory(cat) {
+  expenseCatState[cat].isOpen = !expenseCatState[cat].isOpen;
+  if (!expenseCatState[cat].isOpen) expenseCatState[cat].showAll = false;
+  renderCategorizedExpenses();
 }
 
-function renderRecentExpensesSummary() {
+function showMoreExpenseCategory(cat) {
+  expenseCatState[cat].showAll = true;
+  renderCategorizedExpenses();
+}
+
+let expenseDailyOffset = 0;
+
+function changeExpenseDay(delta, event) {
+  if (event) event.stopPropagation();
+  expenseDailyOffset += delta;
+  if (expenseDailyOffset < 0) expenseDailyOffset = 0;
+  if (expenseDailyOffset > 6) expenseDailyOffset = 6;
+  expenseCatState['today'].showAll = false;
+  renderCategorizedExpenses();
+}
+
+let dailyTouchStartX = 0;
+function handleDailyTouchStart(e) {
+  dailyTouchStartX = e.changedTouches[0].screenX;
+}
+
+function handleDailyTouchEnd(e) {
+  let touchEndX = e.changedTouches[0].screenX;
+  if (touchEndX < dailyTouchStartX - 50) {
+    changeExpenseDay(-1);
+  }
+  if (touchEndX > dailyTouchStartX + 50) {
+    changeExpenseDay(1);
+  }
+}
+
+function renderCategorizedExpenses() {
+  const container = document.getElementById('categorized-expenses-list');
+  if (!container) return;
+
   const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  
-  let todayTotal = 0;
-  
-  EXPENSES.forEach(e => {
-    if (e.date >= startOfToday) todayTotal += e.amount;
+  const realStartOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - expenseDailyOffset);
+  const startOfTargetDay = targetDate.getTime();
+  const endOfTargetDay = startOfTargetDay + 24 * 60 * 60 * 1000;
+
+  const startOfLastWeek = realStartOfToday - 7 * 24 * 60 * 60 * 1000;
+  const startOfLastMonth = realStartOfToday - 30 * 24 * 60 * 60 * 1000;
+
+  let dailyExps = [];
+  let weekExps = [];
+  let monthExps = [];
+
+  const sortedExps = [...EXPENSES].sort((a,b) => b.date - a.date);
+
+  sortedExps.forEach(e => {
+    if (e.date >= startOfTargetDay && e.date < endOfTargetDay) {
+      dailyExps.push(e);
+    } else if (e.date >= startOfLastWeek && e.date < realStartOfToday) {
+      weekExps.push(e);
+    } else if (e.date >= startOfLastMonth && e.date < startOfLastWeek) {
+      monthExps.push(e);
+    }
   });
+
+  const renderItem = (e) => {
+    let icon = e.type === 'wages' ? '👥' : e.type === 'rent' ? '🏠' : e.type === 'bills' ? '🧾' : '📦';
+    let title = e.type.charAt(0).toUpperCase() + e.type.slice(1);
+    if (e.desc) title += ' - ' + e.desc;
+    const dateStr = new Date(e.date).toLocaleDateString();
+    const isUnpaid = e.isPaid === false;
+    return `<div class="rank-card" style="margin-bottom:10px; ${isUnpaid ? 'border-left: 4px solid var(--warning);' : ''}">
+      <div class="rank-icon"><span class="cemoji">${icon}</span></div>
+      <div style="flex:1"><div class="rname">${title}</div><div class="rsub">${dateStr}${isUnpaid ? ' · <span style="color:var(--warning);font-weight:500;">Pending</span>' : ''}</div></div>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+        <span class="rank-badge" style="background:${isUnpaid ? '#fef3c7' : '#fee2e2'}; color:${isUnpaid ? '#92400e' : '#b91c1c'}; font-size: 13px; font-weight:500;">- Rs ${e.amount.toLocaleString()}</span>
+        ${isUnpaid ? `<button onclick="markExpensePaid(${e.id})" style="padding:4px 8px; font-size:11px; background:var(--success); color:#fff; border:none; border-radius:4px; cursor:pointer;">Mark Paid</button>` : ''}
+      </div>
+    </div>`;
+  };
+
+  const buildSection = (key, title, exps, isDaily = false) => {
+    let html = '';
+    const state = expenseCatState[key];
+    const total = exps.reduce((s, e) => s + e.amount, 0);
+    
+    const touchHandlers = isDaily ? `ontouchstart="handleDailyTouchStart(event)" ontouchend="handleDailyTouchEnd(event)"` : '';
+    
+    html += `<div ${touchHandlers} style="background:#fff; border-radius:16px; margin-bottom:12px; box-shadow:var(--shadow-sm); overflow:hidden; user-select:none;">`;
+    
+    let headerTitleHtml = `<div style="font-size:15px; font-weight:700; color:var(--text-main);">${title}</div>`;
+    
+    if (isDaily) {
+      headerTitleHtml = `
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button onclick="changeExpenseDay(1, event)" style="border:none;background:var(--bg-main);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-main); font-weight:bold; ${expenseDailyOffset>=6?'opacity:0.3;pointer-events:none;':''}">&lt;</button>
+        <div style="font-size:13px; font-weight:700; color:var(--text-main); text-align: center; line-height: 1.3;">${title}</div>
+        <button onclick="changeExpenseDay(-1, event)" style="border:none;background:var(--bg-main);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-main); font-weight:bold; ${expenseDailyOffset===0?'opacity:0.3;pointer-events:none;':''}">&gt;</button>
+      </div>`;
+    }
+
+    html += `<div onclick="toggleExpenseCategory('${key}')" style="padding:16px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; background:${state.isOpen ? '#f9fafb' : '#fff'}; transition:background 0.2s;">
+      ${headerTitleHtml}
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:14px; font-weight:700; color:${total > 0 ? 'var(--danger)' : 'var(--text-muted)'};">Rs ${total.toLocaleString()}</span>
+        <span style="color:var(--text-muted); font-size:12px;">${state.isOpen ? '▲' : '▼'}</span>
+      </div>
+    </div>`;
+
+    if (state.isOpen) {
+      html += `<div style="padding:0 16px 16px 16px;">`;
+      if (exps.length === 0) {
+        html += `<div style="text-align:center; color:var(--text-muted); font-size:13px; padding:12px 0;">No expenses.</div>`;
+      } else {
+        const displayLimit = state.showAll ? exps.length : 3;
+        for (let i = 0; i < Math.min(exps.length, displayLimit); i++) {
+          html += renderItem(exps[i]);
+        }
+        if (exps.length > 3 && !state.showAll) {
+          html += `<button onclick="showMoreExpenseCategory('${key}')" style="width:100%; padding:10px; background:#f3f4f6; color:var(--text-main); border:none; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; margin-top:4px;">See More (${exps.length - 3} left)</button>`;
+        }
+      }
+      html += `</div>`;
+    }
+    
+    html += `</div>`;
+    return html;
+  };
+
+  const urduDays = ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'];
   
-  const st = document.getElementById('summary-today');
-  if (st) st.textContent = 'Rs ' + todayTotal.toLocaleString();
+  const dd = String(targetDate.getDate()).padStart(2, '0');
+  const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+  const yyyy = targetDate.getFullYear();
+  const dateString = `${dd}/${mm}/${yyyy}`;
+
+  let dailyTitle = `Today's (${dateString})<br><span style="font-size:11px;color:var(--text-muted);font-weight:500;">آج کے</span>`;
+  if (expenseDailyOffset === 1) dailyTitle = `Yesterday's (${dateString})<br><span style="font-size:11px;color:var(--text-muted);font-weight:500;">گزشتہ کل کے</span>`;
+  else if (expenseDailyOffset > 1) {
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    dailyTitle = `${days[targetDate.getDay()]}'s (${dateString})<br><span style="font-size:11px;color:var(--text-muted);font-weight:500;">${urduDays[targetDate.getDay()]} کے</span>`;
+  }
+
+  container.innerHTML = 
+    buildSection('today', dailyTitle, dailyExps, true) +
+    buildSection('week', "Last Week's · پچھلے ہفتے کے", weekExps) +
+    buildSection('month', "Last Month's · پچھلے مہینے کے", monthExps);
+
+  setTimeout(() => feather.replace(), 50);
+}
+
+function openRecentExpenses() {
+  expenseDailyOffset = 0;
+  expenseCatState['today'].showAll = false;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-recent-expenses').classList.add('active');
+  renderCategorizedExpenses();
 }
 
 function renderUdhaar() {
