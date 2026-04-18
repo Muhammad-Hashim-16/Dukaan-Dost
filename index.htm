@@ -53,7 +53,7 @@
   .dot-green { background: #22c55e; }
   .dot-yellow { background: #f59e0b; }
   .dot-red { background: #ef4444; }
-  .fab { position: absolute; bottom: 64px; right: 20px; width: 52px; height: 52px; background: #1a472a; color: #fff; border: none; border-radius: 50%; font-size: 26px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.18); z-index: 10; }
+  .fab { position: absolute; bottom: 20px; right: 20px; width: 52px; height: 52px; background: #1a472a; color: #fff; border: none; border-radius: 50%; font-size: 26px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.18); z-index: 10; }
   .edit-header-btn { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 5px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: background 0.15s; }
   .edit-header-btn:hover { background: rgba(255,255,255,0.3); }
   .back-btn { display: flex; align-items: center; gap: 6px; background: none; border: none; color: #fff; font-size: 14px; cursor: pointer; padding: 0; margin-bottom: 4px; }
@@ -212,24 +212,6 @@
       <div id="udhaar-list"></div>
     </div>
     <button class="fab" id="fab-btn" onclick="openAddProduct()">+</button>
-    <div class="bottom-nav">
-      <button class="bnav-btn active" id="bnav-inv" onclick="switchTab('inventory')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M8 3v18M16 3v18M2 9h20M2 15h20"/></svg>
-        Inventory
-      </button>
-      <button class="bnav-btn" id="bnav-stats" onclick="switchTab('stats')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-6"/></svg>
-        Stats
-      </button>
-      <button class="bnav-btn" id="bnav-expenses" onclick="switchTab('expenses')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-        Expenses
-      </button>
-      <button class="bnav-btn" id="bnav-udhaar" onclick="switchTab('udhaar')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        Udhaar
-      </button>
-    </div>
   </div>
 
   <!-- PRODUCT DETAIL SCREEN -->
@@ -253,10 +235,10 @@
     <div class="screen-body">
       <div class="form-group"><label class="form-label">Product Name · سامان کا نام</label><input class="form-input" id="edit-name" placeholder="e.g. Dettol Soap"></div>
       <div class="form-group"><label class="form-label">Supplier / Warehouse · گودام</label><input class="form-input" id="edit-supplier" placeholder="e.g. Karachi Wholesale"></div>
-      <div class="form-group"><label class="form-label">Quantity Bought · خریدی تعداد</label><input class="form-input" id="edit-qty" type="number" min="0" placeholder="100" oninput="this.value = this.value.replace(/[^0-9]/g, ''); clampEditRemaining()"></div>
+      <div class="form-group"><label class="form-label">Quantity Bought · خریدی تعداد</label><input class="form-input" id="edit-qty" type="number" min="0" placeholder="100" oninput="this.value = this.value.replace(/[^0-9]/g, ''); onEditQtyChange()"></div>
       <div class="form-group"><label class="form-label">Cost Price (PKR) · خریدی قیمت</label><input class="form-input" id="edit-cost" type="number" min="0" placeholder="25" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
       <div class="form-group"><label class="form-label">Selling Price (PKR) · بکری قیمت</label><input class="form-input" id="edit-sell" type="number" min="0" placeholder="35" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
-      <div class="form-group"><label class="form-label">Remaining Stock · باقی سامان</label><input class="form-input" id="edit-remaining" type="number" min="0" placeholder="50" oninput="this.value = this.value.replace(/[^0-9]/g, ''); clampEditRemaining()"></div>
+      <div class="form-group"><label class="form-label">Remaining Stock · باقی سامان</label><input class="form-input" id="edit-remaining" type="number" min="0" placeholder="50" oninput="this.value = this.value.replace(/[^0-9]/g, ''); onEditRemChange()"></div>
       <div id="edit-sold-display" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:13px; color:#065f46; display:flex; justify-content:space-between; align-items:center;">
         <span>✅ Units Sold · بیچا ہوا</span>
         <span id="edit-sold-value" style="font-weight:600; font-size:15px;">0</span>
@@ -529,10 +511,6 @@ function switchTab(tab) {
   document.getElementById('tab-stats').classList.toggle('active', tab==='stats');
   document.getElementById('tab-expenses').classList.toggle('active', tab==='expenses');
   document.getElementById('tab-udhaar').classList.toggle('active', tab==='udhaar');
-  document.getElementById('bnav-inv').classList.toggle('active', tab==='inventory');
-  document.getElementById('bnav-stats').classList.toggle('active', tab==='stats');
-  document.getElementById('bnav-expenses').classList.toggle('active', tab==='expenses');
-  document.getElementById('bnav-udhaar').classList.toggle('active', tab==='udhaar');
   document.getElementById('fab-btn').style.display = tab==='inventory' ? 'flex' : 'none';
   document.getElementById('header-title').textContent = tab==='inventory' ? 'Inventory · انوینٹری' : tab==='stats' ? 'Stats · اعداد و شمار' : tab==='expenses' ? 'Expenses · اخراجات' : 'Udhaar · ادھار';
   if (tab==='stats') renderStats();
@@ -591,28 +569,46 @@ function openDetail(id) {
   document.getElementById('screen-detail').classList.add('active');
 }
 
-function clampEditRemaining() {
+let editSoldFixed = 0;
+
+function onEditQtyChange() {
+  const qtyEl = document.getElementById('edit-qty');
+  const remEl = document.getElementById('edit-remaining');
+  const soldEl = document.getElementById('edit-sold-value');
+  const q = parseInt(qtyEl.value) || 0;
+  // sold stays fixed, remaining adjusts
+  let newRem = q - editSoldFixed;
+  if (newRem < 0) newRem = 0;
+  remEl.value = newRem;
+  remEl.max = q;
+  if (soldEl) soldEl.textContent = editSoldFixed;
+}
+
+function onEditRemChange() {
   const qtyEl = document.getElementById('edit-qty');
   const remEl = document.getElementById('edit-remaining');
   const soldEl = document.getElementById('edit-sold-value');
   const q = parseInt(qtyEl.value) || 0;
   let r = parseInt(remEl.value) || 0;
   if (r > q) { r = q; remEl.value = r; }
-  remEl.max = q;
-  if (soldEl) soldEl.textContent = (q - r);
+  const sold = q - r;
+  editSoldFixed = sold;
+  if (soldEl) soldEl.textContent = sold;
 }
 
 function editProduct() {
   if (!currentDetailId) return;
   const p = PRODUCTS.find(x => x.id === currentDetailId);
   if (!p) return;
+  editSoldFixed = p.sold;
   document.getElementById('edit-name').value = p.name;
   document.getElementById('edit-supplier').value = p.supplier;
   document.getElementById('edit-qty').value = p.qty;
   document.getElementById('edit-cost').value = p.cost;
   document.getElementById('edit-sell').value = p.sell;
   document.getElementById('edit-remaining').value = p.qty - p.sold;
-  clampEditRemaining();
+  const soldEl = document.getElementById('edit-sold-value');
+  if (soldEl) soldEl.textContent = p.sold;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-edit-product').classList.add('active');
 }
@@ -981,7 +977,6 @@ function renderStats() {
   const leastSelling = sorted[sorted.length-1];
   const mostProfitable = [...PRODUCTS].sort((a,b) => (b.sell-b.cost)*b.sold - (a.sell-a.cost)*a.sold)[0];
   const leastProfitable = [...PRODUCTS].sort((a,b) => (a.sell-a.cost)*a.sold - (b.sell-b.cost)*b.sold)[0];
-  const lowStock = PRODUCTS.filter(p => (p.qty-p.sold) <= 5);
   document.getElementById('stats-content').innerHTML = `
     <div class="stat-grid">
       <div class="stat-card"><div class="slabel">Revenue · آمدنی</div><div class="svalue">Rs ${revenue.toLocaleString()}</div></div>
@@ -1011,8 +1006,6 @@ function renderStats() {
       <div><div class="rname">${leastProfitable.name}</div><div class="rsub">Needs Attention</div></div>
       <span class="rank-badge" style="background:#fee2e2; color:#b91c1c; margin-left: auto; font-size: 11px; padding: 3px 8px; border-radius: 8px;">Rs ${((leastProfitable.sell-leastProfitable.cost)*leastProfitable.sold).toLocaleString()}</span>
     </div>
-    ${lowStock.length ? `<div class="section-title" style="color:#c2410c;">⚠ Low Stock Alerts · کم سامان</div>
-    ${lowStock.map(p => `<div class="alert-item"><span style="font-size:18px;">${p.icon}</span><div><div class="aname">${p.name}</div><div class="asub">${p.qty-p.sold} units remaining</div></div></div>`).join('')}` : ''}
   `;
 }
 
