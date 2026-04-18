@@ -204,7 +204,7 @@
     <div id="panel-stats" class="screen-body" style="display:none;">
       <div class="time-tabs">
         <button class="time-tab active" onclick="setTime(this,'today')">آج · Today</button>
-        <button class="time-tab" onclick="setTime(this,'month')">مہینہ · Month</button>
+        <button class="time-tab" onclick="setTime(this,'week')">ہفتہ · Week</button>
         <button class="time-tab" onclick="setTime(this,'year')">سال · Year</button>
       </div>
       <div id="stats-content"></div>
@@ -435,6 +435,7 @@ const DEFAULT_PRODUCTS = [
 let PRODUCTS = [];
 let EXPENSES = [];
 let UDHAAR = [];
+let APP_STATS = null;
 let currentUserPhone = null;
 let currentTab = 'inventory';
 let currentTime = 'today';
@@ -454,6 +455,7 @@ function saveData() {
   userData.products = PRODUCTS;
   userData.expenses = EXPENSES;
   userData.udhaar = UDHAAR;
+  userData.appStats = APP_STATS;
   userData.storeName = document.getElementById('store-name-display').innerText;
   localStorage.setItem(userKey, JSON.stringify(userData));
 }
@@ -480,6 +482,11 @@ function signIn() {
   const hashedPin = hashPIN(pin);
   const userKey = 'dukaan_user_' + phone;
   const userData = localStorage.getItem(userKey);
+  const defaultStats = {
+    today: { sales: 0, profit: 0, cash: 0, items: {} },
+    week: { sales: 0, profit: 0, cash: 0, items: {} },
+    year: { sales: 0, profit: 0, cash: 0, items: {} }
+  };
   
   if (userData) {
     const parsed = JSON.parse(userData);
@@ -490,14 +497,16 @@ function signIn() {
     PRODUCTS = parsed.products || [];
     EXPENSES = parsed.expenses || [];
     UDHAAR = parsed.udhaar || [];
+    APP_STATS = parsed.appStats || JSON.parse(JSON.stringify(defaultStats));
     document.getElementById('store-name-display').innerText = parsed.storeName || 'Ali General Store';
   } else {
     const newStoreName = 'Store ' + phone.slice(-4);
     PRODUCTS = [...DEFAULT_PRODUCTS];
     EXPENSES = [];
     UDHAAR = [];
+    APP_STATS = JSON.parse(JSON.stringify(defaultStats));
     document.getElementById('store-name-display').innerText = newStoreName;
-    const newData = { pinHash: hashedPin, storeName: newStoreName, products: PRODUCTS, expenses: EXPENSES, udhaar: UDHAAR };
+    const newData = { pinHash: hashedPin, storeName: newStoreName, products: PRODUCTS, expenses: EXPENSES, udhaar: UDHAAR, appStats: APP_STATS };
     localStorage.setItem(userKey, JSON.stringify(newData));
   }
   
@@ -706,7 +715,15 @@ function saveEditProduct() {
   p.qty = qtyNum;
   p.cost = parseInt(cost);
   p.sell = parseInt(sell);
-  p.sold = qtyNum - remNum;
+  const newSold = qtyNum - remNum;
+  const soldDiff = newSold - p.sold;
+  p.sold = newSold;
+  if (soldDiff !== 0 && APP_STATS && APP_STATS.today) {
+    APP_STATS.today.sales += soldDiff * p.sell;
+    APP_STATS.today.profit += soldDiff * (p.sell - p.cost);
+    APP_STATS.today.cash += soldDiff * p.sell;
+    APP_STATS.today.items[p.id] = (APP_STATS.today.items[p.id] || 0) + soldDiff;
+  }
   saveData();
   showToast('Product updated! · سامان اپ ڈیٹ ہو گیا');
   openDetail(currentDetailId);
@@ -729,7 +746,15 @@ function updateStock(id) {
     return;
   }
   
-  p.sold = p.qty - newRem;
+  const newSold = p.qty - newRem;
+  const soldDiff = newSold - p.sold;
+  p.sold = newSold;
+  if (soldDiff !== 0 && APP_STATS && APP_STATS.today) {
+    APP_STATS.today.sales += soldDiff * p.sell;
+    APP_STATS.today.profit += soldDiff * (p.sell - p.cost);
+    APP_STATS.today.cash += soldDiff * p.sell;
+    APP_STATS.today.items[p.id] = (APP_STATS.today.items[p.id] || 0) + soldDiff;
+  }
   saveData();
   openDetail(id);
   showToast('Stock updated! · سامان اپ ڈیٹ ہو گیا');
@@ -1293,6 +1318,9 @@ function payPartialUdhaar(id, prefix) {
   
   udh.paidAmount += val;
   if (udh.paidAmount >= udh.amount) udh.isPaid = true;
+  if (APP_STATS && APP_STATS.today) {
+    APP_STATS.today.cash += val;
+  }
   
   saveData();
   renderUdhaar();
@@ -1305,8 +1333,12 @@ function payPartialUdhaar(id, prefix) {
 function markUdhaarPaid(id) {
   const udh = UDHAAR.find(x => x.id === id);
   if (udh) {
+    const remaining = udh.amount - (udh.paidAmount || 0);
     udh.isPaid = true;
     udh.paidAmount = udh.amount;
+    if (APP_STATS && APP_STATS.today) {
+      APP_STATS.today.cash += remaining;
+    }
     saveData();
     renderUdhaar();
     if (document.getElementById('screen-recent-udhaar').classList.contains('active')) {
@@ -1353,48 +1385,114 @@ function setTime(btn, period) {
   renderStats();
 }
 
+function transferStats(from, to) {
+  if (!confirm(`Are you sure you want to end the ${from}? This will transfer stats to ${to}.`)) return;
+  const f = APP_STATS[from];
+  const t = APP_STATS[to];
+  t.sales += f.sales;
+  t.profit += f.profit;
+  t.cash += f.cash;
+  for (let id in f.items) {
+    t.items[id] = (t.items[id] || 0) + f.items[id];
+  }
+  APP_STATS[from] = { sales: 0, profit: 0, cash: 0, items: {} };
+  saveData();
+  renderStats();
+  showToast(`${from} ended successfully!`);
+}
+
+function resetYearStats() {
+  if (!confirm(`Are you sure you want to reset the year? All year stats will be cleared.`)) return;
+  APP_STATS.year = { sales: 0, profit: 0, cash: 0, items: {} };
+  saveData();
+  renderStats();
+  showToast(`Year reset successfully!`);
+}
+
 function renderStats() {
-  const m = currentTime==='today' ? 0.05 : currentTime==='month' ? 1 : 12;
-  const revenue = Math.round(PRODUCTS.reduce((s,p) => s + p.sell*p.sold*m, 0));
-  const cost = Math.round(PRODUCTS.reduce((s,p) => s + p.cost*p.sold*m, 0));
-  const profit = revenue - cost;
-  const totalStock = PRODUCTS.reduce((s,p) => s + (p.qty-p.sold), 0);
-  const sorted = [...PRODUCTS].sort((a,b) => b.sold - a.sold);
-  const mostSelling = sorted[0];
-  const leastSelling = sorted[sorted.length-1];
-  const mostProfitable = [...PRODUCTS].sort((a,b) => (b.sell-b.cost)*b.sold - (a.sell-a.cost)*a.sold)[0];
-  const leastProfitable = [...PRODUCTS].sort((a,b) => (a.sell-a.cost)*a.sold - (b.sell-b.cost)*b.sold)[0];
+  if (!APP_STATS) return;
+  const stats = APP_STATS[currentTime];
+  
+  let totalUnpaid = 0;
+  UDHAAR.forEach(u => {
+    let paid = u.paidAmount || (u.isPaid ? u.amount : 0);
+    totalUnpaid += (u.amount - paid);
+  });
+  
+  let fastestName = '-', slowestName = '-';
+  let fastestIcon = '📦', slowestIcon = '📦';
+  let fSold = 0, sSold = 0;
+  
+  let itemsArray = [];
+  for (let id in stats.items) {
+    itemsArray.push({ id: parseInt(id), sold: stats.items[id] });
+  }
+  
+  if (itemsArray.length > 0) {
+    itemsArray.sort((a, b) => b.sold - a.sold);
+    let fProd = PRODUCTS.find(p => p.id === itemsArray[0].id);
+    let sProd = PRODUCTS.find(p => p.id === itemsArray[itemsArray.length - 1].id);
+    
+    if (fProd) { fastestName = fProd.name; fastestIcon = fProd.icon; fSold = itemsArray[0].sold; }
+    if (sProd) { slowestName = sProd.name; slowestIcon = sProd.icon; sSold = itemsArray[itemsArray.length - 1].sold; }
+  }
+  
+  let btnHtml = '';
+  if (currentTime === 'today') {
+    btnHtml = `<button class="btn-primary" style="margin-top:16px;" onclick="transferStats('today','week')">End of Day · دن کا اختتام</button>`;
+  } else if (currentTime === 'week') {
+    btnHtml = `<button class="btn-primary" style="margin-top:16px;" onclick="transferStats('week','year')">End of Week · ہفتے کا اختتام</button>`;
+  } else if (currentTime === 'year') {
+    btnHtml = `<button class="btn-danger" style="margin-top:16px;background:var(--danger);color:#fff;border:none;width:100%;padding:16px;border-radius:100px;font-size:15px;font-weight:700;cursor:pointer;" onclick="resetYearStats()">Reset Year · سال صاف کریں</button>`;
+  }
+
+  const lowStock = PRODUCTS.filter(p => (p.qty-p.sold) <= 5);
+
   document.getElementById('stats-content').innerHTML = `
-    <div class="stat-grid">
-      <div class="stat-card"><div class="slabel">Revenue · آمدنی</div><div class="svalue">Rs ${revenue.toLocaleString()}</div></div>
-      <div class="stat-card"><div class="slabel">Cost · لاگت</div><div class="svalue">Rs ${cost.toLocaleString()}</div></div>
-      <div class="stat-card" style="grid-column:1/-1;background:var(--success);color:#fff;">
-        <div class="slabel" style="color:rgba(255,255,255,0.9);">Gross Profit · کل فائدہ</div>
-        <div class="svalue" style="font-size:32px;color:#fff;">Rs ${profit.toLocaleString()}</div>
+    <div style="background:#fff; border-radius:16px; padding:16px; box-shadow:var(--shadow-sm); margin-bottom:16px;">
+      <div style="font-size:15px; font-weight:700; color:var(--text-main); margin-bottom:16px;">Sales Snapshot · فروخت کا خلاصہ</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="stat-card" style="box-shadow:none; border:1px solid #e5e7eb;">
+          <div class="slabel">Total Sales</div>
+          <div class="svalue">Rs ${stats.sales.toLocaleString()}</div>
+        </div>
+        <div class="stat-card" style="box-shadow:none; border:1px solid #e5e7eb;">
+          <div class="slabel">Cash Received</div>
+          <div class="svalue" style="color:#22c55e;">Rs ${stats.cash.toLocaleString()}</div>
+        </div>
+        <div class="stat-card" style="box-shadow:none; border:1px solid #e5e7eb;">
+          <div class="slabel">Pending Udhaar</div>
+          <div class="svalue" style="color:#ef4444;">Rs ${totalUnpaid.toLocaleString()}</div>
+        </div>
+        <div class="stat-card" style="box-shadow:none; border:1px solid #e5e7eb;">
+          <div class="slabel">Profit</div>
+          <div class="svalue" style="color:#3b82f6;">Rs ${stats.profit.toLocaleString()}</div>
+        </div>
       </div>
-      <div class="stat-card"><div class="slabel">Items Left</div><div class="svalue">${totalStock}</div></div>
-      <div class="stat-card"><div class="slabel">Products</div><div class="svalue">${PRODUCTS.length}</div></div>
     </div>
-    <div class="section-title">Most Sold · سب سے زیادہ بکنے والا</div>
-    <div class="rank-card" style="border-left: 4px solid var(--success);">
-      <div class="rank-icon"><i data-feather="${mostSelling.icon || 'package'}"></i></div>
-      <div><div class="rname">${mostSelling.name}</div><div class="rsub">Top Volume</div></div>
-      <span class="rank-badge badge-green">${mostSelling.sold} sold</span>
+    
+    <div style="background:#fff; border-radius:16px; padding:16px; box-shadow:var(--shadow-sm); margin-bottom:16px;">
+      <div style="font-size:15px; font-weight:700; color:var(--text-main); margin-bottom:16px;">Insights · بصیرت</div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:#f0fdf4; border-radius:12px; border:1px solid #bbf7d0;">
+          <div>
+            <div style="font-size:12px; color:#166534; font-weight:600;">Fastest Selling</div>
+            <div style="font-size:14px; font-weight:700; color:#15803d; margin-top:2px;">${fastestIcon} ${fastestName}</div>
+          </div>
+          <div style="font-size:14px; font-weight:700; color:#166534;">${fSold} sold</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:#fef2f2; border-radius:12px; border:1px solid #fecaca;">
+          <div>
+            <div style="font-size:12px; color:#991b1b; font-weight:600;">Slowest Selling</div>
+            <div style="font-size:14px; font-weight:700; color:#b91c1c; margin-top:2px;">${slowestIcon} ${slowestName}</div>
+          </div>
+          <div style="font-size:14px; font-weight:700; color:#991b1b;">${sSold} sold</div>
+        </div>
+      </div>
     </div>
-    <div class="section-title" style="margin-top: 12px;">Most Profitable · سب سے زیادہ فائدہ</div>
-    <div class="rank-card" style="border-left: 4px solid #3b82f6;">
-      <div class="rank-icon"><i data-feather="${mostProfitable.icon || 'package'}"></i></div>
-      <div><div class="rname">${mostProfitable.name}</div><div class="rsub">Top Earner</div></div>
-      <span class="rank-badge" style="background:#dbeafe; color:#1e40af; margin-left: auto; font-size: 11px; padding: 3px 8px; border-radius: 8px;">Rs ${((mostProfitable.sell-mostProfitable.cost)*mostProfitable.sold).toLocaleString()}</span>
-    </div>
-    <div class="section-title" style="margin-top: 12px; color:var(--danger);">Least Profitable · سب سے کم فائدہ</div>
-    <div class="rank-card" style="border-left: 4px solid var(--danger); background: #fef2f2;">
-      <div class="rank-icon"><i data-feather="${leastProfitable.icon || 'package'}"></i></div>
-      <div><div class="rname">${leastProfitable.name}</div><div class="rsub">Needs Attention</div></div>
-      <span class="rank-badge" style="background:#fee2e2; color:var(--danger); margin-left: auto; font-size: 11px; padding: 3px 8px; border-radius: 8px;">Rs ${((leastProfitable.sell-leastProfitable.cost)*leastProfitable.sold).toLocaleString()}</span>
-    </div>
-    ${lowStock.length ? `<div class="section-title" style="color:#c2410c;">⚠ Low Stock Alerts · کم سامان</div>
+    ${lowStock.length ? `<div class="section-title" style="color:#c2410c; margin-top:16px;">⚠ Low Stock Alerts · کم سامان</div>
     ${lowStock.map(p => `<div class="alert-item"><span style="color:var(--danger);"><i data-feather="${p.icon || 'package'}" style="width:18px;height:18px;"></i></span><div><div class="aname">${p.name}</div><div class="asub">${p.qty-p.sold} units remaining</div></div></div>`).join('')}` : ''}
+    ${btnHtml}
   `;
   setTimeout(() => feather.replace(), 50);
 }
