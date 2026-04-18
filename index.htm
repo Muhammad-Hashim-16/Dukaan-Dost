@@ -821,16 +821,17 @@ function renderExpenses() {
   EXPENSES.forEach(e => {
     const expDate = new Date(e.date);
     const isThisMonth = expDate.getMonth() === currentMonth && expDate.getFullYear() === currentYear;
+    const isPending = e.isPaid === false;
 
-    if (isThisMonth) {
+    if (isThisMonth || isPending) {
       if (e.type === 'wages') wages += e.amount;
       else if (e.type === 'rent') rent += e.amount;
       else if (e.type === 'bills') bills += e.amount;
       else other += e.amount;
+      
+      if (isPending) totalUnpaid += e.amount;
+      else totalPaid += e.amount;
     }
-    
-    if (e.isPaid !== false) totalPaid += e.amount;
-    else totalUnpaid += e.amount;
   });
   
   document.getElementById('exp-wages').textContent = 'Rs ' + wages.toLocaleString();
@@ -850,6 +851,7 @@ function markExpensePaid(id) {
   const exp = EXPENSES.find(x => x.id === id);
   if (exp) {
     exp.isPaid = true;
+    exp.date = Date.now();
     saveData();
     renderExpenses();
     showToast('Expense marked as paid! · خرچہ ادا کر دیا گیا');
