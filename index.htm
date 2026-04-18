@@ -909,6 +909,11 @@ function showMoreExpenseCategory(cat) {
   renderCategorizedExpenses();
 }
 
+function showLessExpenseCategory(cat) {
+  expenseCatState[cat].showAll = false;
+  renderCategorizedExpenses();
+}
+
 let expenseDailyOffset = 0;
 
 function changeExpenseDay(delta, event) {
@@ -1017,8 +1022,12 @@ function renderCategorizedExpenses() {
         for (let i = 0; i < Math.min(exps.length, displayLimit); i++) {
           html += renderItem(exps[i]);
         }
-        if (exps.length > 3 && !state.showAll) {
-          html += `<button onclick="showMoreExpenseCategory('${key}')" style="width:100%; padding:10px; background:#f3f4f6; color:var(--text-main); border:none; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; margin-top:4px;">See More (${exps.length - 3} left)</button>`;
+        if (exps.length > 3) {
+          if (!state.showAll) {
+            html += `<button onclick="showMoreExpenseCategory('${key}')" style="width:100%; padding:10px; background:#f3f4f6; color:var(--text-main); border:none; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; margin-top:4px;">See More (${exps.length - 3} left)</button>`;
+          } else {
+            html += `<button onclick="showLessExpenseCategory('${key}')" style="width:100%; padding:10px; background:#f3f4f6; color:var(--text-main); border:none; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; margin-top:4px;">See Less · کم دیکھیں</button>`;
+          }
         }
       }
       html += `</div>`;
