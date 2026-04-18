@@ -195,9 +195,8 @@
       </div>
       <div style="margin-top: 16px;">
         <button class="btn-primary" onclick="openAddExpense()">+ Add Expense · خرچہ درج کریں</button>
+        <button class="btn-secondary" onclick="openRecentExpenses()">Recent Expenses · حالیہ اخراجات</button>
       </div>
-      <div class="section-title" style="margin-top: 16px;">Recent Expenses · حالیہ اخراجات</div>
-      <div id="expenses-list"></div>
     </div>
     <div id="panel-udhaar" class="screen-body" style="display:none;">
       <div class="stat-grid" style="margin-bottom: 16px;">
@@ -318,6 +317,22 @@
       <div class="form-group"><label class="form-label">Amount (PKR) · رقم</label><input class="form-input" id="exp-new-amount" type="number" min="0" placeholder="5000" oninput="this.value = this.value.replace(/[^0-9]/g, '')"></div>
       <div class="form-group"><label class="form-label">Description (Optional) · تفصیل</label><input class="form-input" id="exp-new-desc" placeholder="e.g. Electricity Bill"></div>
       <button class="btn-primary" onclick="saveExpense()">محفوظ کریں · Save Expense</button>
+    </div>
+  </div>
+
+  <!-- RECENT EXPENSES SCREEN -->
+  <div class="screen" id="screen-recent-expenses">
+    <div class="app-header">
+      <button class="back-btn" onclick="goBack()">← Back</button>
+      <h1 style="font-size:20px;font-weight:500;">Recent Expenses · حالیہ اخراجات</h1>
+    </div>
+    <div class="screen-body">
+      <div class="section-title">Today's Expenses · آج کے اخراجات</div>
+      <div class="stat-card" style="margin-bottom: 16px; background:#fff; border:1px solid #e5e7eb;">
+        <div class="svalue" id="summary-today" style="color:#b91c1c;">Rs 0</div>
+      </div>
+      <div class="section-title" style="margin-top: 16px;">All Expenses List · تمام اخراجات</div>
+      <div id="expenses-list"></div>
     </div>
   </div>
 
@@ -762,6 +777,7 @@ function renderExpenses() {
       </div>`;
     }).join('');
   }
+  renderRecentExpensesSummary();
 }
 
 function markExpensePaid(id) {
@@ -808,6 +824,26 @@ function saveExpense() {
   saveData();
   goBack();
   renderExpenses();
+}
+
+function openRecentExpenses() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-recent-expenses').classList.add('active');
+  renderRecentExpensesSummary();
+}
+
+function renderRecentExpensesSummary() {
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  
+  let todayTotal = 0;
+  
+  EXPENSES.forEach(e => {
+    if (e.date >= startOfToday) todayTotal += e.amount;
+  });
+  
+  const st = document.getElementById('summary-today');
+  if (st) st.textContent = 'Rs ' + todayTotal.toLocaleString();
 }
 
 function renderUdhaar() {
