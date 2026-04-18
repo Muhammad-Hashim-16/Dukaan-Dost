@@ -123,9 +123,9 @@
       </div>
       <div class="form-group">
         <label class="form-label">PIN · پاس ورڈ</label>
-        <input class="form-input" id="login-pin" type="password" placeholder="••••" value="">
+        <input class="form-input" id="login-pin" type="password" placeholder="••••" value="" maxlength="4" pattern="\d{4}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4)">
       </div>
-      <button class="btn-primary" onclick="signIn()">داخل ہوں · Sign In</button>
+      <button class="btn-primary" onclick="signIn()">Sign In</button>
       <p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:16px;">Your data stays on your phone · آپ کا ڈیٹا محفوظ ہے</p>
     </div>
   </div>
@@ -136,7 +136,7 @@
       <div style="display:flex;justify-content:space-between;align-items:flex-start;">
         <div>
           <h1 id="header-title">Inventory · انوینٹری</h1>
-          <div class="urdu" id="store-name-display">Ali General Store</div>
+          <div class="urdu" id="store-name-display" ondblclick="changeStoreName()" style="cursor: pointer;" title="Double click to change">Ali General Store</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;position:relative;">
           <div style="font-size:22px;">🏪</div>
@@ -227,7 +227,7 @@ function showToast(msg) {
   setTimeout(() => { toast.remove(); }, 3000);
 }
 
-const PRODUCTS = [
+const DEFAULT_PRODUCTS = [
   { id:1, name:'Dettol Soap', icon:'🧼', supplier:'Karachi Wholesale', qty:120, cost:25, sell:35, sold:87 },
   { id:2, name:'Pepsi 1.5L', icon:'🥤', supplier:'Pepsi Distributor', qty:60, cost:80, sell:110, sold:54 },
   { id:3, name:'Surf Excel 1kg', icon:'🫧', supplier:'HUL Karachi', qty:40, cost:280, sell:350, sold:8 },
@@ -236,8 +236,27 @@ const PRODUCTS = [
   { id:6, name:'Lays Chips', icon:'🍟', supplier:'PepsiCo', qty:200, cost:30, sell:40, sold:196 },
 ];
 
+let PRODUCTS = [];
+let currentUserPhone = null;
 let currentTab = 'inventory';
 let currentTime = 'today';
+
+function hashPIN(pin) {
+  let hash = 5381;
+  for (let i = 0; i < pin.length; i++) {
+    hash = ((hash << 5) + hash) + pin.charCodeAt(i);
+  }
+  return hash.toString(16);
+}
+
+function saveData() {
+  if (!currentUserPhone) return;
+  const userKey = 'dukaan_user_' + currentUserPhone;
+  const userData = JSON.parse(localStorage.getItem(userKey) || '{}');
+  userData.products = PRODUCTS;
+  userData.storeName = document.getElementById('store-name-display').innerText;
+  localStorage.setItem(userKey, JSON.stringify(userData));
+}
 
 function signIn() {
   const phone = document.getElementById('login-phone').value.trim();
@@ -252,7 +271,33 @@ function signIn() {
     showToast('Phone number must be exactly 11 digits. · موبائل نمبر 11 ہندسوں کا ہونا چاہیے۔');
     return;
   }
+
+  if (pin.length !== 4) {
+    showToast('PIN must be exactly 4 digits. · پاس ورڈ 4 ہندسوں کا ہونا چاہیے۔');
+    return;
+  }
+
+  const hashedPin = hashPIN(pin);
+  const userKey = 'dukaan_user_' + phone;
+  const userData = localStorage.getItem(userKey);
   
+  if (userData) {
+    const parsed = JSON.parse(userData);
+    if (parsed.pinHash !== hashedPin) {
+      showToast('Incorrect PIN. · غلط پاس ورڈ');
+      return;
+    }
+    PRODUCTS = parsed.products || [];
+    document.getElementById('store-name-display').innerText = parsed.storeName || 'Ali General Store';
+  } else {
+    const newStoreName = 'Store ' + phone.slice(-4);
+    PRODUCTS = [...DEFAULT_PRODUCTS];
+    document.getElementById('store-name-display').innerText = newStoreName;
+    const newData = { pinHash: hashedPin, storeName: newStoreName, products: PRODUCTS };
+    localStorage.setItem(userKey, JSON.stringify(newData));
+  }
+  
+  currentUserPhone = phone;
   goTo('screen-main','tab-inventory');
 }
 
@@ -269,17 +314,40 @@ document.addEventListener('click', function(e) {
 });
 
 function changeStoreName() {
-  toggleSettingsMenu();
-  const currentName = document.getElementById('store-name-display').innerText;
-  const newName = prompt('Enter new store name:', currentName);
-  if (newName && newName.trim() !== '') {
-    document.getElementById('store-name-display').innerText = newName.trim();
+  const menu = document.getElementById('settings-menu');
+  if (menu && menu.classList.contains('active')) {
+    menu.classList.remove('active');
   }
+
+  const nameDisplay = document.getElementById('store-name-display');
+  if (nameDisplay.querySelector('input')) return;
+
+  const currentName = nameDisplay.innerText;
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.value = currentName;
+  input.style.cssText = 'padding: 2px 6px; font-size: 14px; border: 1px solid #a7f3d0; border-radius: 4px; outline: none; background: #fff; color: #111; font-family: inherit; width: 160px; direction: ltr; text-align: left;';
+  
+  input.onblur = function() {
+    const newName = input.value.trim();
+    nameDisplay.innerText = newName !== '' ? newName : currentName;
+    saveData();
+  };
+  
+  input.onkeypress = function(e) {
+    if (e.key === 'Enter') input.blur();
+  };
+
+  nameDisplay.innerHTML = '';
+  nameDisplay.appendChild(input);
+  input.focus();
 }
 
 function logout() {
   document.getElementById('login-phone').value = '';
   document.getElementById('login-pin').value = '';
+  currentUserPhone = null;
+  PRODUCTS = [];
   toggleSettingsMenu();
   goTo('screen-login');
 }
@@ -357,6 +425,7 @@ function recordSale(id) {
   const p = PRODUCTS.find(x => x.id===id);
   if (p.qty - p.sold <= 0) { showToast('Out of stock! · سامان ختم ہو گیا'); return; }
   p.sold++;
+  saveData();
   openDetail(id);
 }
 
@@ -390,6 +459,7 @@ function saveProduct() {
     sell: parseInt(sell),
     sold: 0
   });
+  saveData();
   goBack();
   renderProducts(PRODUCTS);
 }
