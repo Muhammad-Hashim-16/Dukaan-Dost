@@ -951,6 +951,10 @@
       </div>
       <div class="login-form">
         <div class="form-group">
+          <label class="form-label">Store Name · دکان کا نام</label>
+          <input class="form-input" id="signup-store-name" type="text" placeholder="Ali General Store" value="">
+        </div>
+        <div class="form-group">
           <label class="form-label">Phone Number · موبائل نمبر</label>
           <input class="form-input" id="signup-phone" type="tel" placeholder="03XXXXXXXXX" value="" maxlength="11"
             pattern="\d{11}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 11)">
@@ -1480,11 +1484,12 @@
     }
 
     function doSignup() {
+      const storeName = document.getElementById('signup-store-name').value.trim();
       const phone = document.getElementById('signup-phone').value.trim();
       const pin = document.getElementById('signup-pin').value.trim();
       const confirmPin = document.getElementById('signup-confirm-pin').value.trim();
 
-      if (!phone || !pin || !confirmPin) {
+      if (!storeName || !phone || !pin || !confirmPin) {
         showToast('Please fill in all requirements. · براہ کرم تمام معلومات درج کریں۔');
         return;
       }
@@ -1517,14 +1522,13 @@
         month: { sales: 0, profit: 0, cash: 0, items: {}, udhaarGiven: 0, udhaarPaid: 0, expenses: 0 }
       };
 
-      const newStoreName = 'Store ' + phone.slice(-4);
       PRODUCTS = [...DEFAULT_PRODUCTS];
       EXPENSES = [];
       UDHAAR = [];
       APP_STATS = JSON.parse(JSON.stringify(defaultStats));
-      document.getElementById('store-name-display').innerText = newStoreName;
+      document.getElementById('store-name-display').innerText = storeName;
 
-      const newData = { pinHash: hashedPin, storeName: newStoreName, products: PRODUCTS, expenses: EXPENSES, udhaar: UDHAAR, appStats: APP_STATS };
+      const newData = { pinHash: hashedPin, storeName: storeName, products: PRODUCTS, expenses: EXPENSES, udhaar: UDHAAR, appStats: APP_STATS };
       localStorage.setItem(userKey, JSON.stringify(newData));
 
       currentUserPhone = phone;
